@@ -53,7 +53,11 @@ jobs:
           cores: 2
           ram-size: 4096M
           disable-animations: true
-          script: bash tools/measure.sh out/quran-mushaf.apk out
+          # the screen of a common cheap phone
+          script: |
+            adb shell wm size 720x1600
+            adb shell wm density 320
+            bash tools/measure.sh out/quran-mushaf.apk out
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: measure, path: out }
@@ -76,10 +80,10 @@ jobs:
           gh release upload test-build out/quran-mushaf.apk --clobber
 
   # The pages the build drew and the emulator's screen, on the `previews` branch, to look at without downloading.
-  # The branch holds the last build only.
+  # The branch holds the last build only. Run the workflow by hand on a branch to look at it before merging.
   previews:
     needs: [apk, measure]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write

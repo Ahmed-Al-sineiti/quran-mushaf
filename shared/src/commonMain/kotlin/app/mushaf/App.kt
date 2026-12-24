@@ -70,7 +70,7 @@ private fun ReaderPage(page: Page, quran: FontFamily, onDrawn: () -> Unit) {
     val colors = LocalColors.current
     val label = TextStyle(fontFamily = FontFamily(Font(Res.font.rubik)), fontSize = 13.sp, color = colors.textSecondary)
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 12.dp)) {
-        Column(Modifier.fillMaxWidth().height(52.dp), Arrangement.Bottom, Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().height(52.dp).padding(bottom = 6.dp), Arrangement.Bottom, Alignment.CenterHorizontally) {
             // the band inside the page already names a surah that opens here
             if (page.opens == null) {
                 BasicText("سُورَةُ ${surahName(page.surah)}", style = TextStyle(fontFamily = quran, fontSize = 18.sp, color = colors.textPrimary))
