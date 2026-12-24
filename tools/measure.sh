@@ -11,7 +11,7 @@ times=$(for _ in 1 2 3 4 5; do start 3; done | sort -n)
 sleep 4
 adb exec-out screencap -p > "$out/page-3.png"
 adb shell dumpsys gfxinfo $app reset >/dev/null
-read -r w h < <(adb shell wm size | tr -d '\r' | sed -E 's/.*: ([0-9]+)x([0-9]+)/\1 \2/')
+read -r w h < <(adb shell wm size | tr -d '\r' | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+)/\1 \2/')
 for _ in $(seq 12); do adb shell input swipe $((w / 5)) $((h / 2)) $((w * 4 / 5)) $((h / 2)) 180; sleep 0.6; done
 sleep 1
 adb exec-out screencap -p > "$out/after-12-pages.png"
