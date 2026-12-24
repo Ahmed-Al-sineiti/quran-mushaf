@@ -70,7 +70,7 @@ private fun measure(page: Page, size: Size, measurer: TextMeasurer, density: Den
         when (line) {
             is Line.SurahName -> row(listOf("سُورَةُ", surahName(line.surah)), { false }, centred = true, band = true)
             is Line.Basmala -> row(line.words, { false }, centred = true)
-            is Line.Words -> row(line.words.map { it.text }, { line.words[it].endsAyah }, centred = opening)
+            is Line.Words -> row(line.words.map { if (it.endsAyah) ARABIC_MARK + it.text else it.text }, { line.words[it].endsAyah }, centred = opening)
         }
     }
     return Sheet(rows, rowHeight)
@@ -98,3 +98,6 @@ private const val LINES = 15
 private const val LINE_EMS = 17.4f // nine lines in ten of the Hafs mushaf fit in this width
 private const val SPACE_EMS = .24f
 private const val MAX_FONT_TO_ROW = .6f
+
+// Android takes ۝ and its digits for no script at all, and the font joins them only in Arabic text. This invisible mark says it is Arabic.
+private const val ARABIC_MARK = "\u061C"
