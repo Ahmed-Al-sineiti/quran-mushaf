@@ -69,7 +69,7 @@ private fun measure(page: Page, size: Size, measurer: TextMeasurer, density: Den
     val rows = page.lines.map { line ->
         when (line) {
             is Line.SurahName -> row(listOf("سُورَةُ", surahName(line.surah)), { false }, centred = true, band = true)
-            Line.Basmala -> row(BASMALA, { false }, centred = true)
+            is Line.Basmala -> row(line.words, { false }, centred = true)
             is Line.Words -> row(line.words.map { it.text }, { line.words[it].endsAyah }, centred = opening)
         }
     }
@@ -98,4 +98,3 @@ private const val LINES = 15
 private const val LINE_EMS = 17.4f // nine lines in ten of the Hafs mushaf fit in this width
 private const val SPACE_EMS = .24f
 private const val MAX_FONT_TO_ROW = .6f
-private val BASMALA = listOf("بِسۡمِ", "ٱللَّهِ", "ٱلرَّحۡمَٰنِ", "ٱلرَّحِيمِ")

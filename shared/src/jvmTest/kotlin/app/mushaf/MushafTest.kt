@@ -23,6 +23,12 @@ class MushafTest {
         assertEquals(6236, ends.distinctBy { it.surah to it.ayah }.size)
     }
 
+    @Test fun theBasmalaIsFourWordsBeforeEverySurahButTwo() {
+        val lines = pages.flatMap { it.lines }.filterIsInstance<Line.Basmala>()
+        assertEquals(112, lines.size)
+        assertEquals(4, lines.first().words.size)
+    }
+
     @Test fun everySurahOpensOnceInOrder() =
         assertEquals((1..114).toList(), pages.flatMap { it.lines }.filterIsInstance<Line.SurahName>().map { it.surah })
 }

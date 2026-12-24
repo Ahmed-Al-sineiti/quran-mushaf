@@ -5,7 +5,7 @@ class Word(val text: String, val surah: Int, val ayah: Int, val endsAyah: Boolea
 
 sealed interface Line {
     class SurahName(val surah: Int) : Line
-    data object Basmala : Line
+    class Basmala(val words: List<String>) : Line
     class Words(val words: List<Word>) : Line
 }
 
@@ -34,16 +34,24 @@ class Mushaf(private val file: ByteArray) {
 
     val pageCount: Int get() = starts.size - 1
 
+    /** The basmala is the first line of words in every riwayah, so it is read from there and typed nowhere. */
+    private val basmala: Line.Basmala by lazy {
+        val opening = rows(1).first { it[0] == 'T' }
+        Line.Basmala(opening.split(' ').drop(3).filter { it[0] != AYAH_END })
+    }
+
     fun page(number: Int): Page {
         require(number in 1..pageCount) { "page $number" }
-        val rows = file.decodeToString(starts[number - 1], starts[number]).trimEnd().split('\n')
+        val rows = rows(number)
         val head = rows.first().split(' ')
         return Page(number, juz = head[2].toInt(), lines = rows.drop(1).map(::line))
     }
 
+    private fun rows(number: Int) = file.decodeToString(starts[number - 1], starts[number]).trimEnd().split('\n')
+
     private fun line(row: String): Line = when (row[0]) {
         'S' -> Line.SurahName(row.substring(2).toInt())
-        'B' -> Line.Basmala
+        'B' -> basmala
         else -> {
             val parts = row.split(' ')
             val surah = parts[1].toInt()
