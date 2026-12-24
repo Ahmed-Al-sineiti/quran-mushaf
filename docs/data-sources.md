@@ -1,122 +1,104 @@
-# بيانات التطبيق: ما وُجد وما ينقص
-24 ديسمبر 2026. الأرقام من المصادر نفسها، وما لم يُتأكد منه مكتوب بجواره.
+# Data sources: what was found and what is missing
+Researched 24 December 2026. Numbers come from the sources themselves. What was not confirmed says so.
 
-## 1. القراءات والروايات (10 قراءات × روايتان = 20 رواية)
-«النص» = نص رقمي كامل بخطه من مجمع الملك فهد. «القرّاء» = عدد القرّاء في موقع assabile (ليس كل قارئ أكمل الختمة).
+How each riwayah is drawn is settled in [decisions.md](decisions.md). This file lists the sources.
 
-| القراءة | الرواية | النص | القرّاء |
+## 1. Qiraat and riwayat (10 qiraat, 2 riwayat each)
+"Text" means a full digital text with its font from the King Fahd Complex. "Reciters" is the count on assabile, where not every reciter has completed the Quran.
+
+| Qiraah | Riwayah | Text | Reciters |
 |---|---|---|---|
-| نافع | ورش | موجود | 59 |
-| نافع | قالون | موجود | 34 |
-| ابن كثير | البزي | موجود | 5 |
-| ابن كثير | قنبل | موجود | 4 |
-| أبو عمرو | الدوري | موجود | 10 |
-| أبو عمرو | السوسي | موجود | 10 |
-| عاصم | حفص | موجود | 517 |
-| عاصم | شعبة | موجود | 15 |
-| ابن عامر | هشام | صور صفحات فقط | 3 |
-| ابن عامر | ابن ذكوان | صور صفحات فقط | 6 |
-| حمزة | خلف | صور صفحات فقط | 7 |
-| حمزة | خلاد | صور صفحات فقط | 4 |
-| الكسائي | أبو الحارث | صور صفحات فقط | 5 |
-| الكسائي | الدوري | صور صفحات فقط | 11 |
-| أبو جعفر | ابن وردان | صور صفحات فقط | 3 |
-| أبو جعفر | ابن جماز | صور صفحات فقط | 3 |
-| يعقوب | رويس | صور صفحات فقط | 3 |
-| يعقوب | روح | صور صفحات فقط | 2 |
-| خلف العاشر | إسحاق | صور صفحات فقط | 3 |
-| خلف العاشر | إدريس | صور صفحات فقط | 2 |
+| Nafi | Warsh | Available | 59 |
+| Nafi | Qalun | Available | 34 |
+| Ibn Kathir | al-Bazzi | Available | 5 |
+| Ibn Kathir | Qunbul | Available | 4 |
+| Abu Amr | al-Duri | Available | 10 |
+| Abu Amr | al-Susi | Available | 10 |
+| Asim | Hafs | Available | 517 |
+| Asim | Shubah | Available | 15 |
+| Ibn Amir | Hisham | Page images only | 3 |
+| Ibn Amir | Ibn Dhakwan | Page images only | 6 |
+| Hamzah | Khalaf | Page images only | 7 |
+| Hamzah | Khallad | Page images only | 4 |
+| al-Kisai | Abu al-Harith | Page images only | 5 |
+| al-Kisai | al-Duri | Page images only | 11 |
+| Abu Jafar | Ibn Wardan | Page images only | 3 |
+| Abu Jafar | Ibn Jammaz | Page images only | 3 |
+| Yaqub | Ruways | Page images only | 3 |
+| Yaqub | Rawh | Page images only | 2 |
+| Khalaf al-Ashir | Ishaq | Page images only | 3 |
+| Khalaf al-Ashir | Idris | Page images only | 2 |
 
-- النص والخطوط: github.com/thetruetruth/quran-data-kfgqpc (8 روايات، 604 صفحة لكل رواية). نص الرواية نحو 1.4 ميجا، ومضغوطًا نحو 0.3، والخط نحو 0.1
-- github.com/quran-ws/quran-text: 7 روايات (دون قنبل) برقم موحّد لكل كلمة بين الروايات، ومعه مكتبة Kotlin. فيه رقم الصفحة والسطر لكل كلمة، ومنه يبني `tools/build_mushaf.py` ملفات المصحف. للمقارنة أيضًا
-- صور صفحات الـ20 رواية: github.com/multiqiraat/mushaf-qiraats (دون رخصة ولا مصدر، فلا يُعتمد عليها)
-- شروط المجمع كما نُقلت في رخصة quran-text: الاستخدام مجاني في البرامج والنشر الرقمي. الصفحة الرسمية لم تُفتح للتأكد
+- Hafs page font: npm package `quran-qcf4`, version 1.1.0. Not in the repository yet
+- Vector pages for Warsh, Qalun, Shubah and al-Duri: github.com/quran-ws/quran-svg
+- Text and light fonts: github.com/thetruetruth/quran-data-kfgqpc (8 riwayat, 604 pages each). A riwayah's text is about 1.4 MB, or 0.3 compressed, and its font about 0.1
+- github.com/quran-ws/quran-text: 7 riwayat (without Qunbul), with one shared number for each word across riwayat, and a Kotlin library. It gives the page and line of each word, and `tools/build_mushaf.py` builds the mushaf files from it. Also useful for comparison
+- Page images of the 20 riwayat: github.com/multiqiraat/mushaf-qiraats. No licence or source is given, so it is not relied on
+- The Complex's terms, as quoted in the quran-text licence: free to use in software and digital publishing. The official page was not opened to confirm this
 
-## 2. الكلمات المختلفة بين القرّاء
-- quranpedia.net/dumps (ملف qiraat، نحو 1 ميجا، للـ20 راويًا): لم يُفحص محتواه بعد
-- github.com/santrirevo-droid/qiraat-table: 2270 موضعًا للـ20 راويًا، من «النشر» مع رقم الصفحة. لم يراجعه إنسان، ودون رخصة، فيُستأذن صاحبه
-  - اختبار 24 ديسمبر 2026: قورن بنص مجمع الملك فهد للروايات الثماني في نحو 1180 كلمة مختلفة. التطابق 99.5٪، والباقي 23 كلمة تُراجع يدويًا. الروايات الـ12 لم تُختبر، إذ لا نص لها
-  - يشمل فرش الحروف فقط، دون الأصول (الإمالة والهمز والمد)
-- «الموسوعة القرآنية» قسم القراءات (في tafsir_api): شرح مكتوب لـ2343 آية
-- كلها تحتاج إلى مراجعة متخصص قبل النشر
+## 2. Words that differ between readers
+- quranpedia.net/dumps (the qiraat file, about 1 MB, all 20 riwayat): content not checked yet
+- github.com/santrirevo-droid/qiraat-table: 2,270 places for the 20 riwayat, taken from al-Nashr, with page numbers. No human has reviewed it and it has no licence, so its owner is to be asked
+  - Test of 24 December 2026: compared with the Complex's text of the eight riwayat in about 1,180 differing words. 99.5% match, and the other 23 words are to be reviewed by hand. The other twelve riwayat were not tested, as they have no text
+  - It covers differences in particular words only, not the general rules (imalah, hamz, madd)
+- The qiraat section of the Quranic Encyclopedia (in tafsir_api): written explanations of 2,343 ayat
+- All of it needs a specialist's review before publishing
 
-## 3. القرّاء
-### الفهرس المفتوح (مع توقيت كل كلمة)
-github.com/QUD-Technologies/quranic-universal-audio، إصدار v5.2.0: 317 تلاوة. الرخصة: مجاني بشرط أن يكون التطبيق مجانيًا وكل ما بُني على البيانات مجانيًا. الصوت نفسه ملك أصحابه.
+## 3. Reciters
+The names, with the state of their timings and their links, are in [reciters.txt](reciters.txt). They stay in Arabic there because the app shows them in Arabic. Some were written in Arabic from English pages, so they need a check before use.
 
-**ورش، 12 قارئًا بختمة كاملة.** التوقيت مراجَع: عبد الباسط عبد الصمد، العيون الكوشي، عمر القزابري، ياسين الجزائري، محمد سايد، عبد المجيب بنكيران، صابر عبد الحكم. فيه ملاحظات: عبد العزيز القوري أبو إسماعيل، عبد الكريم الدغوش، حمزة الجزائري، كامل البيلي، منصور الوهراني
+- **Open index with word timings:** github.com/QUD-Technologies/quranic-universal-audio, release v5.2.0, 317 recitations. It is free on condition that the app, and everything built on the data, is free. The audio itself belongs to its owners
 
-**قالون، 7 قرّاء.** التوقيت مراجَع: أحمد ديبان، وليد النائحي، صابر عبد الحكم. فيه ملاحظات: أحمد خضر الطرابلسي، أحمد صالح رجب، الدوكالي محمد العالم، معاذ محمود حامد (113 سورة)
+| Riwayah | Reciters in the open index |
+|---|---|
+| Hafs | 261, of which about 130 are complete with reviewed timings |
+| Warsh | 12, all complete. 7 have reviewed timings |
+| Qalun | 7. 3 have reviewed timings, and one has 113 surahs |
+| Shubah | 2. 1 has reviewed timings |
 
-**شعبة، قارئان:** صابر عبد الحكم (مراجَع)، عبد الرشيد صوفي (فيه ملاحظات)
+- **Complete recitations on midad.com, without ayah timings:** 3 for al-Duri (Abu Amr), 1 for al-Susi, 1 for al-Bazzi, 2 for Qunbul
+- **assabile lists for the other riwayat:** completeness not confirmed
+- **Two projects cover the qiraat in one voice:** tahbeer.net shows the eight riwayat that have a text, and the rest are marked as coming soon. quranqiraat.com says that it has all ten qiraat, which is not confirmed. Both reserve all rights, so permission is needed
+- **Not counted yet:** the full mp3quran list. Its interface is free without a key (600 requests a minute)
 
-**حفص، 261 قارئًا.** المراجَع والكامل منهم 130 اسمًا: أبو بكر الشاطري، أحمد البطل، أحمد السويلم، أحمد اللحدان، أحمد المجيدي، أحمد النفيس، أحمد بدوي، أحمد جلال الشلبي، أحمد خضر الطرابلسي، أحمد خليل شاهين، أحمد ديبان، أحمد صابر، أحمد طاحون، أحمد عامر، أحمد عبد الله السعدي، أحمد نسيم على أحمد، أحمد نعينع، أسامة محمد أبو زيد، أكرم العلاقمي، أنس العمادي، أنس الميمان، أيمن سويد، إبراهيم الأخضر، إبراهيم الجرمي، إبراهيم الدوسري، إبراهيم صقر الزعيم، البراء سعد الطخيس، الزين محمد أحمد، بدر التركي، بندر بليلة، بيشه وا قادر الكردي، تركي عبيد المري، جمال شاكر عبد الله، جمعان العصيمي، جميل أحمد جاهر الدين، جهانجير نعماتوف، حاتم فريد الواعر، حسن صالح، حسن محمد صالح، خالد المهنا، خالد يوسف الجهيم، خليفة الطنيجي، داود حمزة، رامي الدعيس، رعد محمد الكردي، سعد الغامدي، سعود الشريم، سهل ياسين، سيد أحمد هاشمي، شايع التميمي، شيرزاد طاهر، صابر عبد الحكم، صالح الصاهود، صالح القريشي، صلاح البدير، صلاح بوخاطر، عادل الکربلائي، عادل مسلم، عاهد زينو، عبد البارئ الثبيتي، عبد البارئ محمد، عبد الباسط عبد الصمد، عبد الحكيم الصافي، عبد الحليم حسين، عبد الرحمن الزواوي، عبد الرحمن السديس، عبد الرحمن العوسي، عبد الرحمن الماجد، عبد الرحيم أحمد عابد، عبد الرشيد صوفي، عبد العزيز التركي، عبد الله الخلف، عبد الله القرافي، عبد الله الكندري، عبد الله المطرود، عبد الله المنسلح، عبد الله بصفر، عبد الله طه سربل، عبد الله عبدل، عبد الله عواد الجهني، عبد المحسن الحمدي، عبد المحسن القاسم، عبد المنعم البحيري، عبدالحميد القريو، علي النقراشي وهمان، علي بن عبد الرحمن الحذيفي، علي حجاج السويسي، عليجان قوري حمدان، عماد زهير حافظ، غسان الشوربجي، فارس عباد، فرمان شواني، فيصل الرشيد، فيصل الهاجري، ماجد الزامل، مال الله عبد الرحمن الجابر، ماهر المعيقلي، ماهر شخاشيرو، محمد أيوب، محمد البخيت، محمد البراك، محمد الزبيدي، محمد الطبلاوي، محمد الغزالي، محمد برهجي، محمد جبريل، محمد رشاد الشريف، محمد صالح عالم شاه، محمد صديق المنشاوي، محمد عثمان حاج علي، محمد عثمان خان، محمود الرفاعي، محمود خليل الحصري، محمود علي البنا، مشاري بن راشد العفاسي، مصطفى اللاهوني، مفتاح السلطني، منصور السالمي، مهدي فقير، موسى بلال، ناجي الجعفراوي، ناصر القطامي، نبيل الرفاعي، هاني الرفاعي، هيثم الدخين، وديع اليمني، ياسر الدوسري، ياسر القرشي، ياسر سلامة، يوسف الشويعي
+## 4. Tafsirs
+github.com/spa5k/tafsir_api: more than 50 Arabic books, ayah by ayah. The original source is qul.tarteel.ai. Compressed size in MB:
 
-### ختمات كاملة (114 سورة) وُجدت في midad.com، دون توقيت للآيات
-- **الدوري عن أبي عمرو:** محمود خليل الحصري (midad.com/recitation/43980)، محمد حسني قطب (collection/462225)، محمد عمر الجنايني (collection/465351)
-- **السوسي:** عبد الرشيد صوفي (collection/35145)
-- **البزي:** أحمد ديبان (collection/461346)
-- **قنبل:** أحمد ديبان (collection/461478)، عادل حسين سعيد (collection/461944)
-
-### قوائم assabile لباقي الروايات (الاكتمال غير مؤكد)
-- **الدوري عن أبي عمرو (10):** محمود خليل الحصري، يوسف بن نوح أحمد، الفاتح محمد الزبير، نورين محمد صديق، أحمد عيسى المعصراوي، صالح أحمد صالح، محمد شعبان أبو قرن، مفتاح السلطني، موسى بلال، محمد مصطفى الزيات
-- **السوسي (10):** عبد الرشيد صوفي، حسن صالح، يوسف بن نوح أحمد، صلاح الهاشم، أحمد عيسى المعصراوي، محمد شعبان أبو قرن، وليد إدريس المنيسي، محمد المنشد، محمد أيوب أبو مازن، إبراهيم جمال القرجاوي
-- **البزي (5):** أحمد عيسى المعصراوي، عكاشة كميني، محمد مصطفى الزيات، هيثم بن شنيف الجدعاني، قدري محمد عبد الوهاب
-- **قنبل (4):** يوسف بن نوح أحمد، أحمد عيسى المعصراوي، محمد شعبان أبو قرن، محمد مصطفى الزيات
-- **شعبة (15):** مشاري العفاسي، عبد الرشيد صوفي، عادل الكلباني، يوسف بن نوح أحمد، أحمد عيسى المعصراوي، مفتاح السلطني، محمد شعبان أبو قرن، ياسر القرشي، محمود الشيمي، محمد مصطفى الزيات، فؤاد الخامري، سيد أحمد عبد الستار، هتلان بن علي الهتلان، مسعود عبد الرشيد الحلفاوي، قدري محمد عبد الوهاب
-- **هشام (3):** يوسف بن نوح أحمد، أحمد عيسى المعصراوي، محمد شعبان أبو قرن
-- **ابن ذكوان (6):** عبد الرشيد صوفي، يوسف بن نوح أحمد، أحمد عيسى المعصراوي، محمد شعبان أبو قرن، مفتاح السلطني، مجدي البلتاجي
-- **خلف عن حمزة (7):** مشاري العفاسي، عبد الرشيد صوفي، يوسف بن نوح أحمد، أحمد عيسى المعصراوي، محمد شعبان أبو قرن، محمد مصطفى الزيات، عبد الرحيم عبد السلام النابلسي
-- **الدوري عن الكسائي (11):** مشاري العفاسي، عبد الرشيد صوفي، يوسف بن نوح أحمد، أحمد عيسى المعصراوي، عكاشة كميني، محمد عبد الحكيم سعد العبد الله، محمد شعبان أبو قرن، مفتاح السلطني، محمد مصطفى الزيات، محمود الشيمي، محمد عوض الحرباوي
-- باقي الروايات: العدد فقط في الجدول، والأسماء لم تُجمع
-- كُتبت الأسماء بالعربية من صفحات إنجليزية، فتُراجع قبل الاستخدام
-
-### مشروعان يغطيان القراءات بصوت واحد
-- tahbeer.net، صابر عبد الحكم: 8 روايات معروضة (الثماني التي لها نص)، والباقي «قريبًا»
-- quranqiraat.com، مفتاح السلطني: يذكر القراءات العشر كلها، والاكتمال غير مؤكد
-- الاثنان «جميع الحقوق محفوظة»: يُطلب الإذن
-
-### لم يُحصَ
-قائمة mp3quran الكاملة. واجهته مجانية دون مفتاح (600 طلب في الدقيقة)
-
-## 4. التفاسير
-github.com/spa5k/tafsir_api: أكثر من 50 كتابًا عربيًا (تفسير، وغريب، وإعراب)، آية بآية. المصدر الأصلي qul.tarteel.ai. الحجم المضغوط بالميجا:
-
-| الكتاب | مضغوط | ملاحظة |
+| Book | Size | Note |
 |---|---|---|
-| المختصر في التفسير | 0.5 | سهل، حديث |
-| التفسير الميسر | 0.6 | سهل، حديث |
-| الجلالين | 0.7 | قصير |
-| السعدي | 1.6 | سهل. النسخة الصحيحة ar-tafseer-al-saddi |
-| أيسر التفاسير، الجزائري | 2.2 | سهل، حديث |
-| البغوي | 4.0 | |
-| الوسيط، طنطاوي | 4.6 | حديث |
-| الطبري | 9.1 | موسّع |
-| ابن كثير | 9.6 | موسّع |
-| القرطبي | 11.5 | موسّع |
+| al-Mukhtasar | 0.5 | Easy, modern |
+| al-Muyassar | 0.6 | Easy, modern |
+| al-Jalalayn | 0.7 | Short |
+| al-Saadi | 1.6 | Easy. The correct copy is `ar-tafseer-al-saddi` |
+| Aysar al-Tafasir, al-Jazairi | 2.2 | Easy, modern |
+| al-Baghawi | 4.0 | |
+| al-Wasit, Tantawi | 4.6 | Modern |
+| al-Tabari | 9.1 | Detailed |
+| Ibn Kathir | 9.6 | Detailed |
+| al-Qurtubi | 11.5 | Detailed |
 
-- خطأ في المصدر: «السراج في غريب القرآن» محتواه نسخة من السعدي حرفًا بحرف، فلا يُستخدم
-- المستودع دون رخصة عامة. الكتب الحديثة (الميسر، المختصر، السعدي، الجزائري، الوسيط) تُراجع حقوقها مع الناشر
+- An error in the source: the book named al-Siraj fi Gharib al-Quran holds a letter-for-letter copy of al-Saadi, so it is not used
+- The repository has no general licence. The rights of the modern books (al-Muyassar, al-Mukhtasar, al-Saadi, al-Jazairi, al-Wasit) are to be checked with their publishers
 
-## 5. التسميع بالصوت
-| المشروع | الحجم | الرخصة | ملاحظات |
+## 5. Voice recitation
+| Project | Size | Licence | Notes |
 |---|---|---|---|
-| Tilawa (github.com/yazinsai/tilawa) | نماذج 41.7 ميجا، ومحرّك نحو 14 ميجا تنزيلًا | MIT | مكتبة أندرويد جاهزة، دون إنترنت، حفص فقط، تجريبية |
-| quran-android (github.com/mrafik92/quran-android) | نموذج 82 ميجا | GPL-3.0 | تطبيق Kotlin كامل يكشف الكلمات أثناء التسميع |
-| TalqinApp zipformer-warsh | 26 ميجا | AGPL-3.0 | ورش فقط |
-| نموذج ترتيل القديم whisper-base-ar-quran | 82 ميجا | Apache-2.0 | أساس مشاريع كثيرة |
+| Tilawa (github.com/yazinsai/tilawa) | Models 41.7 MB, engine about 14 MB to download | MIT | Ready Android library, offline, Hafs only, experimental |
+| quran-android (github.com/mrafik92/quran-android) | Model 82 MB | GPL-3.0 | Full Kotlin app that reveals the words during recitation |
+| TalqinApp zipformer-warsh | 26 MB | AGPL-3.0 | Warsh only |
+| Tarteel's old model, whisper-base-ar-quran | 82 MB | Apache-2.0 | Base of many projects |
 
-- أرقام Tilawa المنشورة، على صوت هاتف: التقط 444 من 532 خطأ مزروع، مع 7 تنبيهات خاطئة في 427 دقيقة. ومع متعلمين حقيقيين: 42 من 70
-- لم يُقَس على هاتف ضعيف، والمشروع نفسه يقول إن أداء الهواتف غير معروف بعد
-- يرسل إحصاءات استخدام تلقائيًا، وتُغلق بإعداد
-- ترتيل: نشر النموذج القديم وبيانات وتلاوات، ولم نجد واجهة عامة لنموذجه الحالي
+- Tilawa's published figures, on phone audio: it caught 444 of 532 planted mistakes, with 7 false alarms in 427 minutes. With real learners: 42 of 70
+- It was not measured on a weak phone, and the project itself says that its speed on phones is not known yet
+- It sends usage statistics by default. A setting turns this off
+- Tarteel published its old model, data and recitations. No public interface to its current model was found
 
-## قاعدة ذكر المصدر
-التطبيق مجاني، ويُكتب اسم الجهة صاحبة العمل مع كل رواية وتلاوة وتفسير في شاشة التنزيلات
+## 6. Suggested first package
+- **Inside the app:** Hafs and al-Muyassar
+- **Downloaded on request:** 7 riwayat, and 7 tafsirs (al-Mukhtasar, al-Saadi, al-Jalalayn, al-Baghawi, Ibn Kathir, al-Tabari, al-Qurtubi)
+- **Reciters:** 14 for Hafs, 7 for Warsh, 3 for Qalun, 2 for Shubah, and one or more for each of al-Duri, al-Susi, al-Bazzi and Qunbul once completeness and permission are confirmed
+- **Voice recitation:** a separate trial on a weak phone, Hafs only, as an optional download
+- **Postponed:** a full mushaf for the other twelve riwayat
 
-## 6. الحزمة الأولى المقترحة
-- **داخل التطبيق:** حفص، والتفسير الميسر
-- **تنزيل عند الطلب:** 7 روايات، و7 تفاسير (المختصر، السعدي، الجلالين، البغوي، ابن كثير، الطبري، القرطبي)
-- **القرّاء:** 14 لحفص، 7 لورش، 3 لقالون، 2 لشعبة، وقارئ أو أكثر لكل من الدوري والسوسي والبزي وقنبل بعد التأكد من الاكتمال والإذن
-- **التسميع:** تجربة منفصلة على هاتف ضعيف، لحفص فقط، وتنزيل اختياري
-- **مؤجل:** الـ12 رواية الباقية
+## Credit
+The app is free, and the owner of each riwayah, recitation and tafsir is named in the downloads screen.
