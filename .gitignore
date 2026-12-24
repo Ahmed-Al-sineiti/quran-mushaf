@@ -1,0 +1,11 @@
+.gradle
+.kotlin
+**/build/
+!src/**/build/
+local.properties
+*.iml
+.idea
+.DS_Store
+captures
+*.apk
+.claude/settings.local.json
