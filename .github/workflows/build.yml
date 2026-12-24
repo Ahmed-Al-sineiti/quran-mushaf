@@ -74,3 +74,26 @@ jobs:
         run: |
           gh release view test-build >/dev/null 2>&1 || gh release create test-build --prerelease --target "$GITHUB_SHA" --title "نسخة التجربة" --notes "آخر نسخة من التطبيق للتجربة، وليست للنشر."
           gh release upload test-build out/quran-mushaf.apk --clobber
+
+  # The pages the build drew and the emulator's screen, on the `previews` branch, to look at without downloading.
+  # The branch holds the last build only.
+  previews:
+    needs: [apk, measure]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: screenshots, path: previews/pages }
+      - uses: actions/download-artifact@v4
+        with: { name: measure, path: previews/phone }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd previews && rm -f phone/*.apk
+          { echo "# آخر نسخة: صور الصفحات"; echo; echo '```'; cat phone/measure.txt; echo '```'; echo
+            find . -name '*.png' | sort | while read -r f; do echo "**$(basename "$f" .png)**"; echo; echo "<img src=\"$f\" width=\"320\">"; echo; done; } > README.md
+          git init -qb previews && git add -A
+          git -c user.name=build -c user.email=noreply@github.com commit -qm "Pages of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" previews
