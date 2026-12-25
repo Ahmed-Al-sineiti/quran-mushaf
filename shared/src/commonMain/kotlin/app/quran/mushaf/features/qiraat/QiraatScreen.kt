@@ -1,6 +1,5 @@
 package app.quran.mushaf.features.qiraat
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import app.quran.mushaf.app.compare
 import app.quran.mushaf.data.Reader
@@ -40,7 +38,6 @@ import app.quran.mushaf.resources.icon_transfer_horizontal_linear
 import app.quran.mushaf.resources.ornament_card
 import app.quran.mushaf.resources.qiraat_title
 import app.quran.mushaf.resources.you_read
-import org.jetbrains.compose.resources.painterResource
 
 /** A6 */
 @Composable
