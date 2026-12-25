@@ -9,14 +9,21 @@ mkdir -p "$out"
 prop() { adb shell getprop "$1" | tr -d '\r'; }
 start() {
   adb shell am force-stop $app
-  sleep 1
-  adb shell am start -W -n $app/app.quran.mushaf.MainActivity | tr -d '\r' | awk -F': ' '/TotalTime/{print $2}'
+  sleep 1.5
+  # Only cold starts count: Android sometimes keeps the process and reports a warm one.
+  adb shell am start -W -n $app/app.quran.mushaf.MainActivity | tr -d '\r' | awk -F': ' '/LaunchState/{s = $2} /TotalTime/ && s == "COLD"{print $2}'
 }
 
 adb install -r "$apk" >/dev/null
 start >/dev/null # the first start after installing is not what a reader meets every day
-times=$(for _ in 1 2 3 4 5; do start; done | sort -n)
+sleep 15 # the phone is busy with the new app for a while, which doubles the numbers
+times=$(for _ in 1 2 3 4 5 6 7; do start; done | sed -n 1,5p | sort -n)
+[ "$(wc -l <<< "$times")" = 5 ] || { echo "Fewer than five cold starts. Run it again." >&2; exit 1; }
+# Some phones stop an app that restarts this often, so memory is read from one calm start.
+sleep 10
+adb shell am start -W -n $app/app.quran.mushaf.MainActivity >/dev/null
 sleep 4
+adb shell pidof $app >/dev/null || { echo "The app is not running." >&2; exit 1; }
 adb exec-out screencap -p > "$out/screen.png"
 {
   echo "Device: $(prop ro.product.manufacturer) $(prop ro.product.model), Android $(prop ro.build.version.release), $(adb shell cat /proc/meminfo | awk '/MemTotal/{printf "%.1f", $2 / 1048576}') GB of RAM"

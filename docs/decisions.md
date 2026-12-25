@@ -28,6 +28,10 @@ Weak phones come first: the app must be clearly smooth on 4 GB of RAM, not barel
 - A new library needs a written reason and its effect on the size
 - Every ticket records its measurement. If a number gets worse, the reason is written and shown to Ahmed before the merge
 
+| Ticket | Device | App size | Cold start, median of 5 | Memory |
+|---|---|---|---|---|
+| 201 and the tabs, 25 December 2026 | HONOR NIC-LX2, Android 15, 6 GB | 1.4 MB | 0.47 s | 41 MB |
+
 ## Hafs page
 - Hafs is the main riwayah. It is always inside the app and is shown as already available
 - **The look is the Madinah mushaf, 1441 AH edition, as in Figma. It is not the light font.** This replaces the experiment's choice of one light font for every riwayah
