@@ -43,7 +43,7 @@ After the Android release: the iPhone version, then the 1405 and 1421 editions o
 | 103 | Qunbul: find or compute its line numbers |
 | 104 | Index of surahs and juz, and the search text |
 | 105 | Al-Muyassar tafsir, inside the app |
-| 106 | Seven tafsirs to download, and a rights review of the modern ones |
+| 106 | Five tafsirs to download |
 | 107 | Reciters: audio links and ayah timings for each riwayah |
 | 108 | Table of differing words, with 23 to review by hand, and its owner's permission |
 | 109 | Written descriptions of pronunciation |

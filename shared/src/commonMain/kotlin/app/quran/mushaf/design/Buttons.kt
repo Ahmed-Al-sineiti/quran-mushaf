@@ -71,7 +71,7 @@ fun Button(
     }
 }
 
-enum class IconButtonStyle { Card, Soft, Secondary, Primary, Track, Ghost, Glass, HeroSoft, Avatar, White, Ink, Gold }
+enum class IconButtonStyle { Card, Soft, Secondary, Primary, Track, Ghost, Glass, HeroSoft, Avatar, White, Ink, Gold, Sheet }
 
 /** Icon Button in Figma. [description] is what a screen reader says. */
 @Composable
@@ -99,6 +99,7 @@ fun IconButton(
         IconButtonStyle.White -> c.surfaceWhite to c.textHeroInverse
         IconButtonStyle.Ink -> c.actionInkSolid to c.textGold
         IconButtonStyle.Gold -> c.actionGold to c.textOnGold
+        IconButtonStyle.Sheet -> c.surfaceSheet to c.textPrimary
     }
     val shadow = if (style == IconButtonStyle.Card) Modifier.dropShadow(PillShape, LocalShadows.current.card) else Modifier
     Box(

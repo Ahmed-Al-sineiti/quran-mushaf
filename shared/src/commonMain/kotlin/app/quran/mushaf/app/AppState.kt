@@ -8,8 +8,11 @@ import app.quran.mushaf.audio.Passage
 import app.quran.mushaf.audio.Recitation
 import app.quran.mushaf.data.Ayah
 import app.quran.mushaf.data.Downloads
+import app.quran.mushaf.data.Files
 import app.quran.mushaf.data.MushafText
 import app.quran.mushaf.data.Store
+import app.quran.mushaf.data.TafsirReader
+import app.quran.mushaf.data.Tafsirs
 import app.quran.mushaf.data.UserData
 import app.quran.mushaf.design.Overlays
 import app.quran.mushaf.features.reading.ReadingState
@@ -18,9 +21,10 @@ import kotlinx.coroutines.CoroutineScope
 
 /** Everything that lives as long as the app is open. The features know nothing about each other, only this package does. */
 @Stable
-class AppState(store: Store, scope: CoroutineScope, val phone: Phone) {
+class AppState(store: Store, files: Files, scope: CoroutineScope, val phone: Phone) {
     val user = UserData(store)
-    val downloads = Downloads(user, scope)
+    val downloads = Downloads(user, files, scope)
+    val tafsirs = TafsirReader(files)
     val nav = Navigator(user.welcomed)
     val overlays = Overlays()
     val reading = ReadingState(user)
@@ -36,6 +40,11 @@ class AppState(store: Store, scope: CoroutineScope, val phone: Phone) {
         pageOf = ::pageOf,
         passageOf = { page -> text?.ayatOf(page)?.let { (first, last) -> Passage(first, last) } },
     )
+
+    init {
+        // The choice comes back with the phone's backup, but the book does not.
+        if (!downloads.isOnPhone(user.tafsir)) user.tafsir = Tafsirs.first().id
+    }
 
     suspend fun load() {
         val loaded = MushafText.load()
@@ -55,7 +64,7 @@ class AppState(store: Store, scope: CoroutineScope, val phone: Phone) {
     val canGoBack: Boolean get() = overlays.hasSheet || search.open || nav.route.let { it != null && it != Route.Welcome } || nav.tab != Tab.Mushaf || reading.selected != null
 
     fun back() = when {
-        overlays.hasSheet -> overlays.close()
+        overlays.hasSheet -> overlays.back()
         search.open -> search.close()
         nav.route != null -> nav.back()
         nav.tab != Tab.Mushaf -> nav.show(Tab.Mushaf)

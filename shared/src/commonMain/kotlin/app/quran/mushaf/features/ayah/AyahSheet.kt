@@ -1,23 +1,34 @@
 package app.quran.mushaf.features.ayah
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.quran.mushaf.app.QiraatTab
@@ -27,6 +38,7 @@ import app.quran.mushaf.data.MushafText
 import app.quran.mushaf.data.Readers
 import app.quran.mushaf.data.Reading
 import app.quran.mushaf.data.Riwayah
+import app.quran.mushaf.data.TafsirReader
 import app.quran.mushaf.data.Tafsirs
 import app.quran.mushaf.data.UserData
 import app.quran.mushaf.data.difference
@@ -48,7 +60,6 @@ import app.quran.mushaf.design.Size
 import app.quran.mushaf.design.Space
 import app.quran.mushaf.design.Tabs
 import app.quran.mushaf.design.Tag
-import app.quran.mushaf.design.TextPlaceholder
 import app.quran.mushaf.design.arabic
 import app.quran.mushaf.design.colors
 import app.quran.mushaf.design.overlays
@@ -66,11 +77,8 @@ import app.quran.mushaf.resources.icon_transfer_horizontal_linear
 import app.quran.mushaf.resources.listen_to
 import app.quran.mushaf.resources.qiraat_later
 import app.quran.mushaf.resources.sound_later
-import app.quran.mushaf.resources.surah_end
-import app.quran.mushaf.resources.surah_start
 import app.quran.mushaf.resources.tab_qiraat
 import app.quran.mushaf.resources.tafsir
-import app.quran.mushaf.resources.tafsir_later
 import app.quran.mushaf.resources.word_ways
 import app.quran.mushaf.resources.your_reading
 
@@ -82,50 +90,77 @@ fun AyahSheet(
     difference: Difference?,
     user: UserData,
     text: MushafText?,
+    tafsirs: TafsirReader,
     onTafsirs: () -> Unit,
     onCompare: (Ayah) -> Unit,
 ) {
     var ayah by remember { mutableStateOf(first) }
     var tab by remember { mutableIntStateOf(if (qiraat) 1 else 0) }
+    val tafsir = Tafsirs.first { it.id == user.tafsir }
+    val page = tafsirPage(tafsirs, tafsir, ayah)
+    val list = rememberLazyListState()
+    LaunchedEffect(ayah, tafsir, tab) { list.scrollToItem(0) }
+    // While the next words are being read, the buttons keep what they had.
+    var ends by remember { mutableStateOf(ayah.number..ayah.number) }
+    if (page != null) ends = page.first..page.last
+    val note = page?.note.takeIf { tab == 0 }
+    var covered by remember { mutableIntStateOf(0) }
+    var bottom by remember { mutableFloatStateOf(0f) }
+    if (note != null) {
+        val overlays = overlays
+        DisposableEffect(page) {
+            overlays.inner = { page?.closeNote() }
+            onDispose { overlays.inner = null }
+        }
+        // A number that the card would cover moves up over it.
+        val room = with(LocalDensity.current) { Space.s24.toPx() }
+        LaunchedEffect(note, covered) {
+            val hidden = (page?.noteBottom ?: 0f) - (bottom - covered - room)
+            if (covered > 0 && hidden > 0) list.animateScrollBy(hidden)
+        }
+    }
     val found = if (difference != null && ayah == first) listOf(difference) else differences(ayah)
     Sheet(ayah.place(), footer = {
         if (tab == 0) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s10)) {
-                Move(ayah.number - 1, ayah, Modifier.weight(1f)) { ayah = it }
-                Move(ayah.number + 1, ayah, Modifier.weight(1f)) { ayah = it }
+                Move(ends.first - 1, ayah, Modifier.weight(1f)) { ayah = it }
+                Move(ends.last + 1, ayah, Modifier.weight(1f)) { ayah = it }
             }
         } else {
             Button(str(Res.string.compare_ayah), { onCompare(ayah) }, Modifier.fillMaxWidth(), icon = Res.drawable.icon_transfer_horizontal_linear)
         }
-    }) {
-        Tabs(listOf(str(Res.string.tafsir), str(Res.string.tab_qiraat)), tab, { tab = it })
-        Column(Modifier.heightIn(min = 440.dp)) { if (tab == 0) TafsirTab(ayah, user, text, onTafsirs) else QiraatTab(found, user.riwayah, text) }
-    }
+    }, listState = list, over = {
+        Box(Modifier.fillMaxWidth().onGloballyPositioned { bottom = it.positionInRoot().y + it.size.height }) {
+            if (note != null) key(note) { NoteCard(note, user.tafsirSize, { covered = it }) { page?.closeNote() } }
+        }
+    }, list = {
+        item { Tabs(listOf(str(Res.string.tafsir), str(Res.string.tab_qiraat)), tab, { tab = it }) }
+        if (tab == 0) {
+            item {
+                SelectField(tafsir.name, tafsir.author, { page?.closeNote(); onTafsirs() }, Modifier.padding(top = Space.s14))
+                if (page != null && page.layout.about.isNotEmpty()) SurahIntro(page, user.tafsirSize, Modifier.padding(top = Space.s12))
+                QuranText(text?.verse(ayah)?.text.orEmpty(), 22.sp, colors.textQuote, Modifier.padding(horizontal = Space.s4, vertical = Space.s12))
+            }
+            tafsir(page, user.tafsirSize)
+            if (note != null) item { Spacer(Modifier.height(with(LocalDensity.current) { covered.toDp() })) }
+        } else {
+            item { Column { QiraatTab(found, user.riwayah, text) } }
+        }
+    })
 }
 
-/** To the ayah before or after, without closing the tafsir. */
+/** To the ayah before or after those that share this tafsir, without closing it. At an end of the surah its place stays empty. */
 @Composable
 private fun Move(number: Int, from: Ayah, modifier: Modifier, onMove: (Ayah) -> Unit) {
     val back = number < from.number
-    val exists = number in 1..surah(from.surah).ayat
+    if (number !in 1..surah(from.surah).ayat) return Spacer(modifier)
     Row(
-        modifier.alpha(if (exists) 1f else 0.4f).press(PillShape, enabled = exists) { onMove(Ayah(from.surah, number)) }.background(colors.surfaceMuted).heightIn(min = Size.s56),
+        modifier.press(PillShape) { onMove(Ayah(from.surah, number)) }.background(colors.surfaceMuted).heightIn(min = Size.s56),
         Arrangement.spacedBy(Space.s8, Alignment.CenterHorizontally), Alignment.CenterVertically,
     ) {
         if (back) Icon(Res.drawable.icon_arrow_right_linear, 20.dp)
-        Label(if (exists) str(Res.string.ayah_number, number.arabic()) else if (back) str(Res.string.surah_start) else str(Res.string.surah_end), type.titleS)
+        Label(str(Res.string.ayah_number, number.arabic()), type.titleS)
         if (!back) Icon(Res.drawable.icon_arrow_left_linear, 20.dp)
-    }
-}
-
-@Composable
-private fun TafsirTab(ayah: Ayah, user: UserData, text: MushafText?, onTafsirs: () -> Unit) {
-    val tafsir = Tafsirs.first { it.id == user.tafsir }
-    SelectField(tafsir.name, tafsir.author, onTafsirs, Modifier.padding(top = Space.s14))
-    Column(Modifier.padding(horizontal = Space.s4, vertical = Space.s12), Arrangement.spacedBy(Space.s16)) {
-        QuranText(text?.verse(ayah)?.text.orEmpty(), 22.sp, colors.textQuote)
-        TextPlaceholder(6, height = (user.tafsirSize.text * 0.6f).dp, gap = (user.tafsirSize.line - user.tafsirSize.text * 0.6f).dp)
-        Label(str(Res.string.tafsir_later), type.captionM, colors.textSecondary)
     }
 }
 

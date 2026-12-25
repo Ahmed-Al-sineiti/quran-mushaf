@@ -45,7 +45,6 @@ import app.quran.mushaf.data.PageLine
 import app.quran.mushaf.data.QUARTER_SIGN
 import app.quran.mushaf.data.Word
 import app.quran.mushaf.data.surah
-import app.quran.mushaf.design.DarkColors
 import app.quran.mushaf.design.arabic
 import app.quran.mushaf.design.colors
 import app.quran.mushaf.design.str
@@ -69,8 +68,9 @@ import org.jetbrains.compose.resources.painterResource
 /** What is shown on the words of a page. */
 @Immutable
 class PageMarks(
+    /** The ayah the user chose. It has a shape behind it. */
     val selected: Ayah? = null,
-    /** The ayah being recited. The rest of the page is dimmed. */
+    /** The ayah being recited. It has a colour and no shape, and the rest of the page is dimmed. */
     val playing: Ayah? = null,
     val bookmarked: Set<Ayah> = emptySet(),
     val differs: (Word) -> Boolean = { false },
@@ -207,8 +207,10 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
                     drawRoundRect(c.surfaceMuted, Offset(box.body.left + 2.dp.toPx(), box.area.center.y - tall / 2), GeometrySize((box.body.width - 4.dp.toPx()).coerceAtLeast(tall / 2), tall), CornerRadius(8.dp.toPx()))
                 } else if (ready == null || !marks.plain(box.word)) {
                     val color = when {
-                        lit || chosen || ayah == marks.playing -> c.textOnHighlight
-                        marks.playing != null -> c.textDimmed
+                        lit -> c.textOnHighlight
+                        ayah == marks.playing -> c.textReciting
+                        chosen -> c.textOnHighlight
+                        marks.playing != null -> c.textRecitingRest
                         marks.differs(box.word) -> c.textQiraah
                         marks.sounds(box.word) -> c.textPronunciation
                         else -> c.textPrimary
@@ -217,7 +219,7 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
                 }
                 box.end?.let { end ->
                     val marked = ayah in marks.bookmarked
-                    val color = if (marked) c.textOnGold else if (chosen || ayah == marks.playing) c.textOnHighlight else if (marks.playing != null) c.textDimmed else c.textPrimary
+                    val color = if (marked) c.textOnGold else if (ayah == marks.playing) c.textReciting else if (chosen) c.textOnHighlight else if (marks.playing != null) c.textRecitingRest else c.textPrimary
                     translate(end.left, end.top) { with(if (marked) marker else sign) { draw(end.size, colorFilter = if (marked) null else ColorFilter.tint(color)) } }
                     if (ready == null || marked) drawNumber(layout.ink, box, color)
                     if (marked) translate(-10.dp.toPx(), end.center.y - 9.dp.toPx()) { with(ribbon) { draw(GeometrySize(8.dp.toPx(), 18.dp.toPx())) } }
@@ -236,10 +238,8 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
                 drawText(name, c.textPrimary, Offset(area.center.x - name.size.width / 2, area.top + SurahBand.NAME_LINE * unit - name.firstBaseline))
             }
             if (ready != null) drawImage(ready, colorFilter = ColorFilter.tint(c.textPrimary))
-            else layout.ink.page.run { basmalahs + signs }.forEach { draw(layout.ink, it, if (marks.playing != null) c.textDimmed else c.textPrimary) }
-            // The dark design shows the recited ayah by its colour alone, over the light at the bottom of the screen.
-            val raised = marks.selected ?: marks.playing.takeIf { c !== DarkColors }
-            layout.words.filter { it.word.ayah == raised }.groupBy { it.area.top }.values.forEach { row ->
+            else layout.ink.page.run { basmalahs + signs }.forEach { draw(layout.ink, it, if (marks.playing != null) c.textRecitingRest else c.textPrimary) }
+            layout.words.filter { it.word.ayah == marks.selected }.groupBy { it.area.top }.values.forEach { row ->
                 val left = row.minOf { it.area.left }
                 drawRoundRect(c.actionHighlight, Offset(left, row[0].area.top + layout.line * 0.03f), GeometrySize(row.maxOf { it.area.right } - left, layout.line * 0.94f), CornerRadius(12.dp.toPx()))
             }

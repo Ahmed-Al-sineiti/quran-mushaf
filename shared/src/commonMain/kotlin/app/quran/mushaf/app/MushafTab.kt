@@ -119,7 +119,7 @@ internal fun AppState.openRecitationSettings() = overlays.open {
 
 internal fun AppState.openAyah(ayah: Ayah, qiraat: Boolean = false, word: Word? = null) = overlays.open {
     AyahSheet(
-        ayah, qiraat, word?.let(::difference), user, text,
+        ayah, qiraat, word?.let(::difference), user, text, tafsirs,
         onTafsirs = { overlays.open { TafsirSheet(user, downloads) } },
         onCompare = { chosen -> overlays.open { CompareSheet(user, chosen, listOf(chosen), onAll = { chooseAny { compare(chosen, it) } }) { compare(chosen, it) } } },
     )

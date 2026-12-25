@@ -66,6 +66,12 @@ fun form(id: StringResource, n: Int): String {
 
 fun Int.arabic(): String = toString().arabic()
 
+/** The size of a file in megabytes, with one digit after the point: "١٫٧". */
+fun megabytes(bytes: Int): String {
+    val tenths = (bytes * 10L + (1 shl 19)) shr 20
+    return "${tenths / 10}٫${tenths % 10}".arabic()
+}
+
 /** Digits as the design writes them. */
 fun String.arabic(): String = buildString { this@arabic.forEach { append(if (it in '0'..'9') '٠' + (it - '0') else it) } }
 
@@ -80,7 +86,7 @@ fun Label(
 ) = BasicText(text, if (style.fontFamily == type.mushafS.fontFamily) modifier.exactLines(style) else modifier, style.copy(color = color, textAlign = align), overflow = TextOverflow.Ellipsis, maxLines = maxLines)
 
 /** Amiri is taller than its lines in Figma, and Android then adds the difference over the first line and under the last. This takes it away. */
-private fun Modifier.exactLines(style: TextStyle) = layout { measurable, constraints ->
+internal fun Modifier.exactLines(style: TextStyle) = layout { measurable, constraints ->
     val text = measurable.measure(constraints.copy(minHeight = 0))
     val line = style.lineHeight.toPx()
     val height = ((text.height / line + 0.05f).toInt().coerceAtLeast(1) * line).roundToInt().coerceAtLeast(constraints.minHeight)
