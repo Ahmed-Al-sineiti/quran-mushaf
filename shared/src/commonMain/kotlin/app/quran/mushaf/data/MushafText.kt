@@ -120,4 +120,4 @@ class Verse(val ayah: Ayah, val page: Int, val text: String) {
 }
 
 /** Stands before the first word of a quarter of a hizb. */
-private const val QUARTER_SIGN = "\u06DE"
+const val QUARTER_SIGN = "\u06DE"

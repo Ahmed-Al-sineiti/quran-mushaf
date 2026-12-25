@@ -71,6 +71,8 @@ class Colors(
     val actionInkSolid: Color,
     /** The gradient behind every screen. Repeated in androidApp's colors.xml for the moment before the first frame. */
     val background: Brush,
+    /** The light that rises from the bottom of the mushaf while it is recited. Only the dark design has it. */
+    val listening: List<Pair<Float, Color>>?,
 )
 
 val LightColors = Colors(
@@ -136,6 +138,7 @@ val LightColors = Colors(
     surfaceNotification = Color(0xF0F5F2FB),
     actionInkSolid = Color(0xFF1C1640),
     background = Brush.verticalGradient(0f to Color(0xFFFFFFFF), 0.45f to Color(0xFFFFFFFF), 1f to Color(0xFFF1EDFA)),
+    listening = null,
 )
 
 val DarkColors = Colors(
@@ -201,6 +204,7 @@ val DarkColors = Colors(
     surfaceNotification = Color(0xF0F5F2FB),
     actionInkSolid = Color(0xFF1A1330),
     background = Brush.verticalGradient(0f to Color(0xFF080B1D), 0.6f to Color(0xFF0D1130), 1f to Color(0xFF171A45)),
+    listening = listOf(0f to Color(0xFFF0A25E), 0.26f to Color(0xFFB4527A), 0.52f to Color(0xFF45337E), 1f to Color(0x0014163A)),
 )
 
 val LocalColors = staticCompositionLocalOf { LightColors }

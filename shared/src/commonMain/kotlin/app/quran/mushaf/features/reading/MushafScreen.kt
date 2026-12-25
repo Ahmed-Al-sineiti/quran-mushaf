@@ -21,6 +21,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size as GeometrySize
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.quran.mushaf.app.listen
@@ -95,7 +102,8 @@ fun MushafScreen(
     }
     val marked = user.bookmark(user.page) != null
     val bookmarks = user.bookmarks.mapNotNull { it.ayah }.toSet()
-    Box(Modifier.fillMaxSize()) {
+    val light = colors.listening.takeIf { playing != null }
+    Box(Modifier.fillMaxSize().drawBehind { light?.let { rise(it) } }) {
         if (marked) Image(painterResource(Res.drawable.ribbon_page), null, Modifier.align(Alignment.TopEnd).padding(end = 76.dp).size(26.dp, 94.dp))
         Column(Modifier.fillMaxSize().topInset(), horizontalAlignment = Alignment.CenterHorizontally) {
             Header(user, onIndex, onSearch)
@@ -122,6 +130,16 @@ fun MushafScreen(
                 IconButton(Res.drawable.icon_headphones_round_linear, str(Res.string.listen), onListen, style = IconButtonStyle.Secondary, size = Size.s56, iconSize = 26.dp)
             }
         }
+    }
+}
+
+/** The oval of Figma: its middle is under the screen, and it is wider than it. */
+private fun DrawScope.rise(light: List<Pair<Float, Color>>) {
+    val center = Offset(size.width / 2, size.height * 1.08f)
+    val radius = size.width * 1.2f
+    val flat = size.height * 0.46f / radius
+    scale(1f, flat, center) {
+        drawRect(Brush.radialGradient(*light.toTypedArray(), center = center, radius = radius), Offset(0f, center.y - radius), GeometrySize(size.width, radius))
     }
 }
 

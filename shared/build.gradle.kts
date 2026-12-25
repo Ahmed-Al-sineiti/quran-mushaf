@@ -24,7 +24,10 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
         }
-        androidMain.dependencies { implementation(libs.androidx.activity.compose) }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.quran.engine)
+        }
         getByName("androidHostTest").dependencies { implementation(libs.kotlin.test) }
     }
 }
