@@ -49,6 +49,7 @@ import app.quran.mushaf.resources.range_round
 import app.quran.mushaf.resources.recitation_end
 import app.quran.mushaf.resources.recitation_settings
 import app.quran.mushaf.resources.sheikh
+import kotlin.math.roundToInt
 
 private val Wave = listOf(6, 12, 6, 14, 13, 19, 15, 9, 7, 10, 20, 8, 18, 6, 8, 9, 19, 15, 15, 10, 7, 16, 10, 21)
 
@@ -70,23 +71,24 @@ fun PlayerPanel(recitation: Recitation, user: UserData, modifier: Modifier, onSe
             IconButton(Res.drawable.icon_close_linear, str(Res.string.recitation_end), recitation::stop, style = IconButtonStyle.Soft)
         }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Label(clock(recitation.elapsed), type.captionM, colors.textSecondary, Modifier.widthIn(min = 36.dp))
+            Label(clock(recitation.elapsed), type.captionM, colors.textSecondary, Modifier.widthIn(min = 36.dp), maxLines = 1)
             IconButton(Res.drawable.icon_skip_next_bold, str(Res.string.ayah_previous), recitation::previous, style = IconButtonStyle.Ghost, size = Size.s44, iconSize = 20.dp)
-            WaveBar(recitation)
+            WaveBar(recitation, Modifier.weight(1f, fill = false))
             IconButton(Res.drawable.icon_skip_previous_bold, str(Res.string.ayah_next), recitation::next, style = IconButtonStyle.Ghost, size = Size.s44, iconSize = 20.dp)
-            Label(clock(recitation.total), type.captionM, colors.textSecondary, Modifier.widthIn(min = 36.dp), TextAlign.End)
+            Label(clock(recitation.total), type.captionM, colors.textSecondary, Modifier.widthIn(min = 36.dp), TextAlign.End, maxLines = 1)
         }
     }
 }
 
-/** Redrawn alone while the recitation moves. */
+/** Redrawn alone while the recitation moves. Beside a long time it is shorter, with fewer bars. */
 @Composable
-private fun WaveBar(recitation: Recitation) {
+private fun WaveBar(recitation: Recitation, modifier: Modifier) {
     val on = colors.actionAccent
     val off = colors.surfaceTrack
-    Canvas(Modifier.size(141.dp, 22.dp)) {
-        val done = recitation.elapsed / recitation.total * Wave.size
-        Wave.forEachIndexed { i, tall ->
+    Canvas(modifier.size(141.dp, 22.dp)) {
+        val bars = Wave.take(((size.width + 3.dp.toPx()) / 6.dp.toPx()).roundToInt())
+        val done = recitation.elapsed / recitation.total * bars.size
+        bars.forEachIndexed { i, tall ->
             val height = tall.dp.toPx()
             val x = size.width - (i * 6 + 3).dp.toPx()
             drawRoundRect(if (i < done) on else off, Offset(x, (size.height - height) / 2), GeometrySize(3.dp.toPx(), height), CornerRadius(1.5.dp.toPx()))

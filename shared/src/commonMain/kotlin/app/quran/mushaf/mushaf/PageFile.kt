@@ -1,5 +1,7 @@
 package app.quran.mushaf.mushaf
 
+import androidx.compose.ui.graphics.ImageBitmap
+
 /** One page file of quran-engine, as it is read: outlines, and what each of them belongs to. Lengths are in the units of the print. */
 class PageFile(
     val commands: ByteArray,
@@ -33,3 +35,9 @@ class PageShape(
 }
 
 expect fun readPageFile(bytes: ByteArray): PageFile
+
+/** A copy of a finished picture in the memory of the graphics. It is made away from the main thread. */
+expect fun ImageBitmap.toGraphics(): ImageBitmap
+
+/** Gives the memory of a picture back at once, without waiting for the garbage collector. */
+expect fun ImageBitmap.release()

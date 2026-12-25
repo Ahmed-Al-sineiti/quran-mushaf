@@ -213,7 +213,6 @@ Ahmed asked for the inside of every screen first, and the real content last (25 
 
 | Part | Now | Replaced in |
 |---|---|---|
-| Mushaf page | Bars in the place of the words, from the real Hafs text, in `mushaf/PageView.kt` | 301 |
 | Coloured words, words that only sound different, and their readings | A few words of pages 1 and 3, `data/Samples.kt`. Where the text of the other riwayah would stand, a bar is drawn | 102, 503 |
 | Text of another riwayah, and of a tafsir | Grey lines and a sentence that says it comes later | 102, 105 |
 | Recitation and samples | Time moves, nothing is heard, `audio/Recitation.kt` | 601 |
@@ -225,6 +224,6 @@ Ahmed asked for the inside of every screen first, and the real content last (25 
 | Picture of a shared ayah, privacy policy, French and English | A short message says it comes later | 301, 903, 802 |
 | Reminder of a plan | The time is saved. No notification is sent | 707 |
 
-What is real already: surahs, juzs, the index and the search over the Hafs text, bookmarks, the place in the mushaf, the settings, and the whole calculation of the hifz plans. They are kept on the phone and tested.
+What is real already: the 604 pages of Hafs, surahs, juzs, the index and the search over the Hafs text, bookmarks, the place in the mushaf, the settings, and the whole calculation of the hifz plans. They are kept on the phone and tested.
 
 A5 is not built, because no flow uses it: the index opens the search layer (question 9).

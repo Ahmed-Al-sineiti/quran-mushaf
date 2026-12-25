@@ -112,7 +112,7 @@ fun MushafScreen(
                 val page = remember(text, index) { text?.page(index + 1) }
                 Column(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = MaxWidth).fillMaxSize().padding(horizontal = Space.s12), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (page != null) {
-                        PageView(page, PageMarks(state.selected ?: state.lit, playing, bookmarks, { difference(it) != null }), Modifier.weight(1f).fillMaxWidth(), onAyah = { state.lit = null; onAyah(it) }, onWord = onWord)
+                        PageView(page, PageMarks(state.selected ?: state.lit, playing, bookmarks, { difference(it) != null }), Modifier.weight(1f).fillMaxWidth(), turned = true, onAyah = { state.lit = null; onAyah(it) }, onWord = onWord)
                     } else {
                         Spacer(Modifier.weight(1f))
                     }
