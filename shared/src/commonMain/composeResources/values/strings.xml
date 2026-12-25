@@ -181,9 +181,10 @@
     <string name="offline_note">القراءة والبحث والحفظ تعمل دون إنترنت.</string>
     <string name="count_none">لا توجد</string>
     <string name="compare_ayah">قارن الآية برواية أخرى</string>
-    <string name="surah_start">أول السورة</string>
-    <string name="surah_end">آخر السورة</string>
+    <string name="tafsir_two">تفسير الآيتين %1$s و%2$s</string>
     <string name="tafsir_range">تفسير الآيات من %1$s إلى %2$s</string>
+    <string name="surah_intro">مقدمة السورة</string>
+    <string name="note_number">هامش %1$s</string>
     <string name="qiraat_later">قراءات هذه الآية تظهر هنا عندما يُضاف جدول القراءات.</string>
     <string name="word_ways">كلمة «%1$s» تُقرأ بوجهين.</string>
     <string name="sound_later">الصوت يأتي مع ملفات القراءات</string>

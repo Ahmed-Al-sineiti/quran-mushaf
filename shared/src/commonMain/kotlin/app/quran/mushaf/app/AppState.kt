@@ -64,7 +64,7 @@ class AppState(store: Store, files: Files, scope: CoroutineScope, val phone: Pho
     val canGoBack: Boolean get() = overlays.hasSheet || search.open || nav.route.let { it != null && it != Route.Welcome } || nav.tab != Tab.Mushaf || reading.selected != null
 
     fun back() = when {
-        overlays.hasSheet -> overlays.close()
+        overlays.hasSheet -> overlays.back()
         search.open -> search.close()
         nav.route != null -> nav.back()
         nav.tab != Tab.Mushaf -> nav.show(Tab.Mushaf)

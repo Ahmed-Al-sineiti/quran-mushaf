@@ -67,7 +67,11 @@ class Overlays {
         message = null
         sheets += Sheet(sheet)
     }
+    /** What the back button closes before the last sheet: a card that is open inside it. */
+    var inner: (() -> Unit)? = null
+
     fun close() { sheets.removeLastOrNull() }
+    fun back() = inner?.invoke() ?: close()
     fun closeAll() = sheets.clear()
     fun say(text: String, action: String? = null, onAction: () -> Unit = {}) { message = Message(text, action, onAction) }
     fun hush() { message = null }
@@ -118,7 +122,7 @@ private fun Toast(text: String, action: String?, onAction: () -> Unit) {
 private val SheetShape = RoundedCornerShape(topStart = Radius.r32, topEnd = Radius.r32)
 
 /** Bottom sheet in Figma: handle, header, content that scrolls when it is long, and a [footer] that does not. A [header] takes the place of the usual one.
- * A very long content is a [list], which draws only what is on the screen. */
+ * A very long content is a [list], which draws only what is on the screen. What is [over] the sheet lies at its bottom, on the footer. */
 @Composable
 fun Sheet(
     title: String,
@@ -129,6 +133,7 @@ fun Sheet(
     header: (@Composable () -> Unit)? = null,
     list: (LazyListScope.() -> Unit)? = null,
     listState: LazyListState = rememberLazyListState(),
+    over: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val overlays = overlays
@@ -136,7 +141,7 @@ fun Sheet(
     val entry = remember { Animatable(1f) }
     var dragged by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { entry.animateTo(0f, tween(220)) }
-    Column(
+    Box(
         Modifier
             .topInset()
             .padding(top = Space.s48)
@@ -146,26 +151,28 @@ fun Sheet(
             .clip(SheetShape)
             .background(colors.surfaceSheet)
             .pointerInput(Unit) {} // a press on the sheet must not reach what is under it
-            .bottomInset()
-            .padding(horizontal = Space.s20)
-            .padding(top = Space.s10, bottom = Space.s20),
+            .bottomInset(),
+        Alignment.BottomCenter,
     ) {
-        val drag = rememberDraggableState { dragged = (dragged + it).coerceAtLeast(0f) }
-        Column(Modifier.draggable(drag, Orientation.Vertical, onDragStopped = { velocity -> if (dragged > 240f || velocity > 1500f) close() else dragged = 0f })) {
-            Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).background(colors.surfaceTrack, PillShape))
-            if (header != null) Box(Modifier.padding(top = Space.s10)) { header() }
-            else Row(Modifier.fillMaxWidth().padding(top = Space.s10), Arrangement.spacedBy(Space.s12), Alignment.CenterVertically) {
-                if (isStep) IconButton(Res.drawable.icon_arrow_right_linear, str(Res.string.back), close, style = IconButtonStyle.Soft, size = Size.s44)
-                Column(Modifier.weight(1f)) {
-                    Label(title, type.headingM, modifier = Modifier.semantics { heading() })
-                    if (subtitle != null) Label(subtitle, type.captionM, colors.textSecondary)
+        Column(Modifier.padding(horizontal = Space.s20).padding(top = Space.s10, bottom = Space.s20)) {
+            val drag = rememberDraggableState { dragged = (dragged + it).coerceAtLeast(0f) }
+            Column(Modifier.draggable(drag, Orientation.Vertical, onDragStopped = { velocity -> if (dragged > 240f || velocity > 1500f) close() else dragged = 0f })) {
+                Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).background(colors.surfaceTrack, PillShape))
+                if (header != null) Box(Modifier.padding(top = Space.s10)) { header() }
+                else Row(Modifier.fillMaxWidth().padding(top = Space.s10), Arrangement.spacedBy(Space.s12), Alignment.CenterVertically) {
+                    if (isStep) IconButton(Res.drawable.icon_arrow_right_linear, str(Res.string.back), close, style = IconButtonStyle.Soft, size = Size.s44)
+                    Column(Modifier.weight(1f)) {
+                        Label(title, type.headingM, modifier = Modifier.semantics { heading() })
+                        if (subtitle != null) Label(subtitle, type.captionM, colors.textSecondary)
+                    }
+                    if (!isStep) IconButton(Res.drawable.icon_close_linear, str(Res.string.close), close, style = IconButtonStyle.Soft, size = Size.s44)
                 }
-                if (!isStep) IconButton(Res.drawable.icon_close_linear, str(Res.string.close), close, style = IconButtonStyle.Soft, size = Size.s44)
             }
+            if (list != null) LazyColumn(Modifier.weight(1f, fill = false).heightIn(min = 440.dp), listState, PaddingValues(top = Space.s6), content = list)
+            else Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = Space.s6), content = content)
+            if (footer != null) Box(Modifier.fillMaxWidth().padding(top = Space.s14)) { footer() }
         }
-        if (list != null) LazyColumn(Modifier.weight(1f, fill = false).heightIn(min = 440.dp), listState, PaddingValues(top = Space.s6), content = list)
-        else Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = Space.s6), content = content)
-        if (footer != null) Box(Modifier.fillMaxWidth().padding(top = Space.s14)) { footer() }
+        over()
     }
 }
 

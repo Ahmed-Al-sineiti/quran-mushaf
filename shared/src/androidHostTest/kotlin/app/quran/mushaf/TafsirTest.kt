@@ -45,6 +45,15 @@ class TafsirTest {
         passages.drop(1).forEach { assertTrue(it.layout().about.isEmpty()) }
     }
 
+    /** In al-Maidah the mark is not in the first ayah, and stands in ayah 60 by mistake. */
+    @Test fun theMarkOfTheTafsirIsNeverShown() {
+        surahs.flatten().forEach { passage -> passage.layout().let { it.about + it.tafsir }.forEach { assertFalse("[التفسير]" in it.text) } }
+        assertTrue(surahs[4].first().layout().tafsir.first().text.startsWith("يا أيها الذين صد"))
+        val sixty = surahs[4].first { 60 in it.first..it.last }.layout().tafsir
+        assertEquals(2, sixty.size)
+        assertTrue(sixty[0].text.startsWith("قل -أيها النبي- للمؤمنين") && sixty[1].text.startsWith("إنهم أسلافهم"))
+    }
+
     @Test fun noWordIsLost() = surahs.flatten().forEach { passage ->
         val shown = passage.layout().let { it.about + it.tafsir }.joinToString("") { it.text }
         assertEquals(passage.text.replace("[التفسير]", "").letters(), shown.letters())
