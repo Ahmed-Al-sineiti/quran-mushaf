@@ -167,7 +167,7 @@ There is no blur anywhere in the design. None of these solutions changes how a s
 |---|---|---|
 | The mushaf page: about 15 lines, coloured words, marks | A3, A7, A14 | Draw it as one surface, not a component per word. Keep the page and its two neighbours only |
 | Star and ornament images, up to 5 MB each in memory when opened at full size | A1, A2, A6, A9, A11, A13, A15, A16 | One image per background, loaded at the size of the phone and released with its screen. Cards share one copy |
-| Names of the 114 surahs, drawn as detailed shapes | A4, A10 | Prepare them once as a small font or images, not as shapes parsed while scrolling |
+| Surah names, drawn as very detailed shapes | A4, A10 | Prepare them once as a small font or images, not as shapes parsed while scrolling |
 | Sound wave that moves with the recitation | Player, A14 | Move it with the position of the sound, a few times a second, and redraw it alone. Stop it when it is not visible |
 | A sheet over a sheet over the mushaf | B6, B7, B13 | The page underneath is not redrawn while a sheet is open |
 | Search in 77 thousand words while typing | O1 | Prepared index, off the main thread, loaded on first use |
@@ -199,5 +199,6 @@ Nothing here is decided. The ticket is where the answer becomes necessary.
 15. **French and English (802).** Does the layout turn to left to right?
 16. **Support messages (803).** The form sends text, a picture and an email address, and there is no server. Where do they go?
 17. **Signing in when a backup already exists (804).** From More, with other data on the phone: which copy wins?
+18. **Surah names (303).** Figma has drawn names for 33 surahs of 114. Where do the other 81 come from?
 
 Already known: the screen that announces a new version is not designed, and saving progress to an account without a server is undecided.
