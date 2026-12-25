@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.quran.mushaf.data.Ayah
@@ -127,9 +128,9 @@ private fun LazyListScope.recent(user: UserData, state: SearchState, go: Go) {
         val value = saved.drop(2)
         val number = value.toIntOrNull() ?: 1
         when (saved.take(1)) {
-            "p" -> Line({ Label(str(Res.string.page_number, value.arabic()), type.titleM) }, surahAt(number).name) { go(number, null, saved) }
-            "s" -> Line({ SurahName(surah(number).name) }, str(Res.string.page_number, surah(number).page.arabic())) { go(surah(number).page, null, saved) }
-            else -> Line({ Label(value, type.titleM) }, str(Res.string.word)) { state.query = value }
+            "p" -> Line({ Label(str(Res.string.page_number, value.arabic()), type.mushafL) }, surahAt(number).name) { go(number, null, saved) }
+            "s" -> Line({ SurahName(number, 25.sp) }, str(Res.string.page_number, surah(number).page.arabic())) { go(surah(number).page, null, saved) }
+            else -> Line({ Label(value, type.titleM) }, str(Res.string.word), type.bodyS) { state.query = value }
         }
     }
 }
@@ -138,16 +139,16 @@ private fun LazyListScope.number(n: Int, page: Int, go: Go) {
     val here = surahAt(page)
     val some = n in 1..MUSHAF_PAGES
     if (!some) item { Heading(str(Res.string.number_nothing)) }
-    if (some) item { Line({ Label(str(Res.string.page_number, n.arabic()), type.titleM) }, str(Res.string.surah_name, surahAt(n).name)) { go(n, null, "p:$n") } }
+    if (some) item { Line({ Label(str(Res.string.page_number, n.arabic()), type.mushafL) }, str(Res.string.surah_name, surahAt(n).name)) { go(n, null, "p:$n") } }
     if (n in 1..here.ayat) item { AyahLine(Ayah(here.number, n), go) }
-    if (n in 1..30) item { Line({ Label(str(Res.string.juz_number, n.arabic()), type.titleM) }, str(Res.string.page_number, Juzs[n - 1].page.arabic())) { go(Juzs[n - 1].page, null, "p:${Juzs[n - 1].page}") } }
-    if (n in 1..114) item { Line({ SurahName(surah(n).name) }, str(Res.string.surah_number, n.arabic(), surah(n).page.arabic())) { go(surah(n).page, null, "s:$n") } }
+    if (n in 1..30) item { Line({ Label(str(Res.string.juz_number, n.arabic()), type.mushafL) }, str(Res.string.page_number, Juzs[n - 1].page.arabic())) { go(Juzs[n - 1].page, null, "p:${Juzs[n - 1].page}") } }
+    if (n in 1..114) item { Line({ SurahName(n, 25.sp) }, str(Res.string.surah_number, n.arabic(), surah(n).page.arabic())) { go(surah(n).page, null, "s:$n") } }
 }
 
 @Composable
 private fun AyahLine(ayah: Ayah, go: Go) {
     val page = LocalPages.current(ayah)
-    Line({ Label(str(Res.string.ayah_number, ayah.number.arabic()), type.titleM) }, str(Res.string.name_page, surah(ayah.surah).name, page.arabic())) { go(page, ayah, "p:$page") }
+    Line({ Label(str(Res.string.ayah_number, ayah.number.arabic()), type.mushafL) }, str(Res.string.name_page, surah(ayah.surah).name, page.arabic())) { go(page, ayah, "p:$page") }
 }
 
 /** Where an ayah is. Given by the app, which holds the text. */
@@ -158,10 +159,10 @@ private fun LazyListScope.found(found: Results.Found, query: String, go: Go) {
     items(found.surahs) { surah ->
         Row(Modifier.fillMaxWidth().press { go(surah.page, null, "s:${surah.number}") }.heightIn(min = 72.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Column {
-                SurahName(surah.name, 24.sp)
-                Label(surah.about(), type.captionM, colors.textSecondary)
+                SurahName(surah.number, 28.sp)
+                Label(surah.about(), type.mushafXs, colors.textSecondary)
             }
-            Label(str(Res.string.page_number, surah.page.arabic()), type.bodyS, colors.textSecondary)
+            Label(str(Res.string.page_number, surah.page.arabic()), type.mushafS, colors.textSecondary)
         }
     }
     val hits: LazyListScope.(List<Hit>) -> Unit = { list ->
@@ -196,10 +197,10 @@ private fun Heading(text: String, value: String = "") = Row(Modifier.fillMaxWidt
 }
 
 @Composable
-private fun Line(title: @Composable () -> Unit, note: String, onClick: () -> Unit) {
+private fun Line(title: @Composable () -> Unit, note: String, noteStyle: TextStyle = type.mushafS, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().press(onClick = onClick).heightIn(min = Size.s60), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         title()
-        Label(note, type.bodyS, colors.textSecondary)
+        Label(note, noteStyle, colors.textSecondary)
     }
     Divider()
 }
@@ -213,7 +214,7 @@ private fun HitRow(hit: Hit, onClick: () -> Unit) {
     val text = (if (from > 0) "… " else "") + hit.words.subList(from, to + 1).joinToString(" ") + if (to < hit.words.lastIndex) " …" else ""
     Column(Modifier.fillMaxWidth().press(onClick = onClick).heightIn(min = 72.dp), Arrangement.Center) {
         QuranText(text, maxLines = 1, marked = (hit.first - from + lead..hit.last - from + lead).toSet())
-        Label(str(Res.string.place_page, surah(hit.verse.ayah.surah).name, hit.verse.ayah.number.arabic(), hit.verse.page.arabic()), type.captionM, colors.textSecondary)
+        Label(str(Res.string.place_page, surah(hit.verse.ayah.surah).name, hit.verse.ayah.number.arabic(), hit.verse.page.arabic()), type.mushafXs, colors.textSecondary)
     }
     Divider()
 }

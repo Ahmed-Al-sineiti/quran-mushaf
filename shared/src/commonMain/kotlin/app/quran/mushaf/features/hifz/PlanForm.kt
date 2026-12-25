@@ -130,7 +130,7 @@ fun PlanForm(first: Plan, original: Plan?, today: Day, onBack: () -> Unit, onOpt
                 if (original != null) IconButton(Res.drawable.icon_menu_dots_bold, str(Res.string.plan_options), onOptions, style = IconButtonStyle.HeroSoft)
             }
             Column(Modifier.padding(start = Space.s8, end = Space.s8, top = Space.s12, bottom = Space.s24)) {
-                PlanName(plan, 38.sp, colors.textOnHero)
+                PlanName(plan, 48.sp, colors.textOnHero)
                 End(plan, original, today)
             }
         }

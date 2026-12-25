@@ -36,16 +36,18 @@ import app.quran.mushaf.data.QUARTER_SIGN
 import app.quran.mushaf.data.Word
 import app.quran.mushaf.data.letters
 import app.quran.mushaf.data.surah
+import app.quran.mushaf.design.DarkColors
 import app.quran.mushaf.design.arabic
 import app.quran.mushaf.design.colors
 import app.quran.mushaf.design.str
+import app.quran.mushaf.design.surahGlyph
+import app.quran.mushaf.design.surahGlyphScale
 import app.quran.mushaf.design.type
 import app.quran.mushaf.resources.Res
 import app.quran.mushaf.resources.ayah_marker
 import app.quran.mushaf.resources.ayah_sign
 import app.quran.mushaf.resources.page_number
 import app.quran.mushaf.resources.ribbon_ayah
-import app.quran.mushaf.resources.surah_name
 import org.jetbrains.compose.resources.painterResource
 
 /** What is shown on the words of a page. The same marks will be given to the real Hafs page. */
@@ -92,9 +94,9 @@ private fun DrawScope.draw(placed: PlacedInk, ink: Ink, color: Color) = withTran
 fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, onAyah: (Ayah) -> Unit = {}, onWord: ((Word) -> Unit)? = null, onAnyWord: ((Word) -> Unit)? = null) {
     val c = colors
     val measurer = rememberTextMeasurer(cacheSize = 32)
-    val nameStyle = type.headingM.copy(color = c.textPrimary)
+    val nameStyle = type.surahName
+    val band = remember { SurahBand() }
     val numberStyle = type.captionS.copy(color = c.textSecondary)
-    val names = page.lines.filterIsInstance<PageLine.Title>().associate { it.surah to str(Res.string.surah_name, surah(it.surah).name) }
     val ribbon = painterResource(Res.drawable.ribbon_ayah)
     val sign = painterResource(Res.drawable.ayah_sign)
     val marker = painterResource(Res.drawable.ayah_marker)
@@ -107,8 +109,8 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
         val layout = remember(page, width, height, drawing) {
             when (val it = drawing) {
                 null -> null
-                is PageDrawing.Ready -> arrange(page, it.ink, width, height, with(density) { 6.dp.toPx() })
-                PageDrawing.Missing -> with(density) { arrange(page, width, height, 38.dp.toPx(), 44.dp.toPx()) }
+                is PageDrawing.Ready -> with(density) { arrange(page, it.ink, width, height, 6.dp.toPx(), 1.dp.toPx()) }
+                PageDrawing.Missing -> with(density) { arrange(page, width, height, 38.dp.toPx(), 44.dp.toPx(), 1.dp.toPx()) }
             }
         } ?: return@BoxWithConstraints
         val tap by rememberUpdatedState { at: Offset ->
@@ -119,23 +121,17 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
         Canvas(Modifier.fillMaxSize().graphicsLayer().pointerInput(Unit) { detectTapGestures { tap(it) } }) {
             val bar = layout.line * 0.3f
             layout.titles.forEach { (surah, area) ->
-                drawRoundRect(c.surfaceTint, area.topLeft, area.size, CornerRadius(area.height / 2))
-                if (layout.ink == null) {
-                    val text = measurer.measure(names.getValue(surah), nameStyle, maxLines = 1)
-                    drawText(text, topLeft = Offset(area.center.x - text.size.width / 2, area.center.y - text.size.height / 2))
-                }
+                with(band) { draw(area, c.band) }
+                val unit = area.height / SurahBand.HEIGHT
+                val name = measurer.measure(surahGlyph(surah), nameStyle.copy(fontSize = (SurahBand.NAME * surahGlyphScale(surah) * unit).toSp()), softWrap = false, maxLines = 1)
+                drawText(name, c.textPrimary, Offset(area.center.x - name.size.width / 2, area.top + SurahBand.NAME_LINE * unit - name.firstBaseline))
             }
             layout.ink?.let { placed ->
-                // A name is placed by its own shape, not by its line, so it stands in the middle of its band.
-                placed.page.names.zip(layout.titles).forEach { (name, title) ->
-                    val at = placed.place(name)
-                    translate(title.second.center.x - at.center.x, title.second.center.y - at.center.y) { draw(placed, name, c.textPrimary) }
-                }
                 (placed.page.basmalahs + placed.page.signs).forEach { draw(placed, it, if (marks.playing != null) c.textDimmed else c.textPrimary) }
             }
             layout.basmalahs.forEach { drawRoundRect(c.surfaceTrack, Offset(it.left, it.center.y - bar / 2), GeometrySize(it.width, bar), CornerRadius(bar / 2)) }
             // The dark design shows the recited ayah by its colour alone, over the light at the bottom of the screen.
-            val raised = marks.selected ?: marks.playing.takeIf { c.listening == null }
+            val raised = marks.selected ?: marks.playing.takeIf { c !== DarkColors }
             layout.words.filter { it.word.ayah == raised }.groupBy { it.area.top }.values.forEach { row ->
                 val left = row.minOf { it.area.left }
                 drawRoundRect(c.actionHighlight, Offset(left, row[0].area.top + layout.line * 0.03f), GeometrySize(row.maxOf { it.area.right } - left, layout.line * 0.94f), CornerRadius(12.dp.toPx()))
@@ -186,17 +182,19 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
 }
 
 /** Gives every word its place. A line is as wide as the page, and a word as wide as its letters. */
-private fun arrange(page: MushafPage, width: Float, height: Float, smallest: Float, largest: Float): PageLayout {
-    val line = (height / maxOf(15, page.lines.size)).coerceAtMost(largest).coerceAtLeast(smallest * 0.6f)
+private fun arrange(page: MushafPage, width: Float, height: Float, smallest: Float, largest: Float, dp: Float): PageLayout {
     val short = page.number <= 2
-    var top = if (short) (height - line * page.lines.size) / 2 else 0f
+    val rows = Rows(page, height, dp * minOf(1f, width / (DESIGN_WIDTH * dp))) { it.coerceAtMost(largest).coerceAtLeast(smallest * 0.6f) }
+    val line = rows.line
+    val start = if (short) (height - rows.height) / 2 else 0f
     val words = mutableListOf<WordBox>()
     val titles = mutableListOf<Pair<Int, Rect>>()
     val basmalahs = mutableListOf<Rect>()
-    page.lines.forEach { item ->
+    page.lines.forEachIndexed { row, item ->
+        val top = start + rows.tops[row]
         when (item) {
-            is PageLine.Title -> titles += item.surah to Rect(4f, top + line * 0.04f, width - 4f, top + line * 0.96f)
-            PageLine.Basmalah -> basmalahs += Rect(width * 0.27f, top, width * 0.73f, top + line)
+            is PageLine.Title -> titles += item.surah to Rect(4 * dp, top, width - 4 * dp, top + rows.heights[row])
+            PageLine.Basmalah -> basmalahs += Rect(width * 0.27f, top, width * 0.73f, top + rows.heights[row])
             is PageLine.Words -> {
                 val weights = item.words.map { word -> letters(word.text).length.coerceAtLeast(1) + 0.8f }
                 val marks = item.words.count { it.ends } * line * 0.72f
@@ -214,37 +212,70 @@ private fun arrange(page: MushafPage, width: Float, height: Float, smallest: Flo
                 }
             }
         }
-        top += line
     }
     return PageLayout(words, titles, basmalahs, line)
+}
+
+/** The width of a page in Figma. On a narrower screen the band becomes smaller with the text. */
+private const val DESIGN_WIDTH = 369f
+
+/** Where the lines of a page stand. The band of a surah and its basmalah have the height of the design, and the text shares the rest. */
+private class Rows(page: MushafPage, height: Float, unit: Float, fit: (Float) -> Float) {
+    val line: Float
+    val tops: List<Float>
+    val heights: List<Float>
+    val height: Float
+
+    init {
+        val lines = page.lines
+        fun fixed(line: PageLine) = when (line) {
+            is PageLine.Title -> SurahBand.HEIGHT * unit
+            // The first two pages have room, so there it is a line like the others.
+            PageLine.Basmalah -> if (page.number <= 2) null else 32 * unit
+            is PageLine.Words -> null
+        }
+        fun before(row: Int) = if (lines[row] is PageLine.Title && row > 0) 6 * unit else if (row > 0 && lines[row - 1] is PageLine.Title) 10 * unit else 0f
+        val taken = lines.indices.sumOf { (before(it) + (fixed(lines[it]) ?: 0f)).toDouble() }.toFloat()
+        line = fit(minOf(height / 15, (height - taken) / lines.count { fixed(it) == null }))
+        heights = lines.map { fixed(it) ?: line }
+        var y = 0f
+        tops = lines.indices.map { row -> (y + before(row)).also { y = it + heights[row] } }
+        this.height = y
+    }
 }
 
 /** The widest line of the print, in its units, and how much closer than the print its lines may stand on a short screen. */
 private const val PRINT_WIDTH = 330.5f
 
 private const val CLOSEST = 0.92f
+private const val CLOSEST_WITH_BAND = 0.86f
 
 /** The sign of an ayah in Figma, beside the one of the print, and how far its number stands below the middle. */
 private const val SIGN_SIZE = 1.05f
 private const val NUMBER_LOWER = 0.053f
 
 /** Gives the shapes their place. The words of the text and of the drawing are the same, in the same order. */
-private fun arrange(page: MushafPage, ink: PageInk, width: Float, height: Float, margin: Float): PageLayout {
-    val rows = page.lines.size
+private fun arrange(page: MushafPage, ink: PageInk, width: Float, height: Float, margin: Float, dp: Float): PageLayout {
     val short = page.number <= 2
-    val scale = minOf((width - 2 * margin) / PRINT_WIDTH * (if (short) 1.2f else 1f), height / (15 * ink.lineSpacing * CLOSEST))
-    val line = (height / 15).coerceIn(ink.lineSpacing * scale * CLOSEST, ink.lineSpacing * scale * 1.25f)
-    val top = (height - line * rows) / 2
-    val placed = PlacedInk(ink, scale, width / 2 - ink.block.center.x * scale, List(rows) { top + (it + 0.5f) * line })
-    val left = ((width - PRINT_WIDTH * scale) / 2 - margin).coerceAtLeast(0f).coerceAtMost(margin)
+    val closest = if (page.lines.any { it is PageLine.Title }) CLOSEST_WITH_BAND else CLOSEST
+    var scale = 0f
+    val rows = Rows(page, height, dp * minOf(1f, width / (DESIGN_WIDTH * dp))) { free ->
+        scale = minOf((width - 2 * margin) / PRINT_WIDTH * (if (short) 1.2f else 1f), free / (ink.lineSpacing * closest))
+        free.coerceAtMost(ink.lineSpacing * scale * 1.25f)
+    }
+    val line = rows.line
+    val top = (height - rows.height) / 2
+    val placed = PlacedInk(ink, scale, width / 2 - ink.block.center.x * scale, rows.tops.zip(rows.heights) { start, tall -> top + start + tall / 2 })
+    // The band is a little wider than the text, as in the design.
+    val left = ((width - PRINT_WIDTH * scale) / 2 - 2 * dp).coerceIn(0f, width / 4).let { if (short) 4 * dp else it }
 
     val titles = mutableListOf<Pair<Int, Rect>>()
     val words = mutableListOf<WordBox>()
     val shapes = ink.words.iterator()
     val ends = ink.ends.zip(ink.signAreas).iterator()
     page.lines.forEachIndexed { row, item ->
-        val y = top + row * line
-        if (item is PageLine.Title) titles += item.surah to Rect(left, y + line * 0.04f, width - left, y + line * 0.96f)
+        val y = top + rows.tops[row]
+        if (item is PageLine.Title) titles += item.surah to Rect(left, y, width - left, y + rows.heights[row])
         if (item !is PageLine.Words) return@forEachIndexed
         // The sign of a quarter is a word of the text but not of the drawing.
         val found = item.words.filter { it.text != QUARTER_SIGN }.map { word ->

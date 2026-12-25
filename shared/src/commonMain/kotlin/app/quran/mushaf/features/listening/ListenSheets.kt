@@ -55,9 +55,9 @@ fun ListenSheet(page: Int, text: MushafText?, onStart: (Ayah, Start) -> Unit) = 
 
 @Composable
 private fun StartRow(title: String, note: String, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().press(onClick = onClick).heightIn(min = 80.dp), Arrangement.spacedBy(Space.s16), Alignment.CenterVertically) {
-    Box(Modifier.size(Size.s44).background(colors.actionGold, PillShape), Alignment.Center) { Icon(Res.drawable.icon_play_bold, 22.dp, colors.textOnGold) }
+    Box(Modifier.size(Size.s52).background(colors.actionPlay, PillShape), Alignment.Center) { Icon(Res.drawable.icon_play_bold, 24.dp, colors.textOnGold) }
     Column {
         Label(title, type.titleM)
-        Label(note, type.bodyS, colors.textSecondary)
+        Label(note, type.mushafS, colors.textSecondary)
     }
 }

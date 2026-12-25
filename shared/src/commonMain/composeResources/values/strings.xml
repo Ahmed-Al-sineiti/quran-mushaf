@@ -78,6 +78,8 @@
     <string name="language_later">ترجمة القوائم تأتي في تحديث قادم</string>
     <string name="language_note">تتغيّر القوائم والأزرار فقط، ونص المصحف كما هو.</string>
     <string name="page_number">صفحة %1$s</string>
+    <string name="the_page">الصفحة</string>
+    <string name="the_page_number">الصفحة %1$s</string>
     <string name="page_unmark">إزالة علامة الصفحة</string>
     <string name="page_mark">علامة على الصفحة</string>
     <string name="listen">استمع</string>
@@ -292,7 +294,6 @@
     <string name="which_juz">أي جزء تحفظ؟</string>
     <string name="search_surah">ابحث باسم السورة</string>
     <string name="search_juz">ابحث برقم الجزء أو أول كلماته</string>
-    <string name="starts_from">يبدأ من %1$s، الآية %2$s</string>
     <string name="plan_revision">خطة مراجعة</string>
     <string name="plan_options">خيارات الخطة</string>
     <string name="how_much_revise">كم تراجع كل يوم؟</string>

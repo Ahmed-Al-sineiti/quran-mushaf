@@ -50,7 +50,7 @@ fun PlanDoneScreen(plan: Plan, onReview: () -> Unit, onLater: () -> Unit) = Box(
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 120.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Res.drawable.icon_check_circle_bold, 56.dp, colors.textGold)
             Label(str(Res.string.memorised_all), type.headingM, colors.textOnHero, Modifier.padding(top = Space.s24))
-            PlanName(plan, 48.sp, colors.textOnHero)
+            PlanName(plan, 72.sp, colors.textOnHero)
             val days = plan.done.keys.sortedBy { it.number }
             val from = days.firstOrNull() ?: plan.start
             val to = days.lastOrNull() ?: plan.start

@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.quran.mushaf.resources.Res
@@ -52,11 +53,11 @@ fun ListRow(
 
 /** A name and its value, which cannot be pressed. */
 @Composable
-fun InfoRow(label: String, value: String, last: Boolean = false, icon: DrawableResource? = null, height: Dp = Size.s52, strong: Boolean = false) {
+fun InfoRow(label: String, value: String, last: Boolean = false, icon: DrawableResource? = null, height: Dp = Size.s52, strong: Boolean = false, valueStyle: TextStyle = type.titleM) {
     Row(Modifier.fillMaxWidth().heightIn(min = height), Arrangement.spacedBy(Space.s14), Alignment.CenterVertically) {
         if (icon != null) Icon(icon)
         Label(label, if (strong) type.labelM else type.bodyM, if (strong) colors.textPrimary else colors.textSecondary, Modifier.weight(1f))
-        Label(value, type.titleM, maxLines = 1)
+        Label(value, valueStyle, maxLines = 1)
     }
     if (!last) Divider()
 }

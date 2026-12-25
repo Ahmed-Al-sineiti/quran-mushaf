@@ -19,7 +19,6 @@ class PageInk(
     val words: List<Ink>,
     /** The number of each ayah, without the sign around it, which is drawn as in the design. In the order of the page. */
     val ends: List<Ink>,
-    val names: List<Ink>,
     val basmalahs: List<Ink>,
     /** Quarter and prostration signs. */
     val signs: List<Ink>,
@@ -53,7 +52,7 @@ class PageInk(
             val lines = file.words.map { it.line }.distinct()
             val first = lines.map { file.lineCentres[it] - it * file.lineSpacing }.average().toFloat()
             return PageInk(
-                inks(file.words), ends.map { file.number(it) }, decorations(PageShape.SURAH_NAME), decorations(PageShape.BASMALAH),
+                inks(file.words), ends.map { file.number(it) }, decorations(PageShape.BASMALAH),
                 decorations(PageShape.QUARTER, PageShape.SAJDAH), ends.map { Rect(it.left, it.top, it.right, it.bottom) }, file.lineSpacing, first,
             )
         }

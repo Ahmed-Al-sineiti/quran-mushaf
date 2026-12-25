@@ -23,7 +23,8 @@ Ahmed is the designer and owner. He does not write code. Talk to him in Egyptian
 - **Selection, copying and sharing use the real text**, never the glyph codes of a font.
 - **Light on weak phones.** The target is 4 GB of RAM. The budget and the building rules are in `docs/decisions.md`, section Performance. Every ticket records its measurement. A new library needs a written reason.
 - **Reading works offline.** Anything that needs the network says so and never blocks reading.
-- **Design comes from Figma**: https://www.figma.com/design/izOOoQ6DVwFnlvxFrxVjGS (pages Design System, Light Mode, Dark Mode). Use its component and variable names. Do not invent a colour, size or screen: ask. Icons are Solar, the interface font is Rubik.
+- **Design comes from Figma**: https://www.figma.com/design/izOOoQ6DVwFnlvxFrxVjGS (pages Design System, Light Mode, Dark Mode). Use its component and variable names. Do not invent a colour, size or screen: ask. Icons are Solar.
+- **Three fonts, each for one thing**: Rubik for the interface (titles, buttons, explanations). Amiri Regular, never bold, for what the mushaf says of itself (makki or madani, ayah counts, an ayah, a page, a juz, the riwayah line), with the Mushaf styles of Figma. The names font of quran-engine for surah names, only through `SurahName`, which already holds the room under the name.
 - **Sources are credited** next to every riwayah, recitation and tafsir in the downloads screen.
 - **No secrets.** This repository is public. Never commit a real signing key, password or token.
 

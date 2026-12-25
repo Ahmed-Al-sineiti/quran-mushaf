@@ -122,7 +122,7 @@ fun PageComparisonScreen(number: Int, firstBase: Riwayah, firstOther: Riwayah, t
         }
         Tabs(listOf(str(Res.string.words_differ), str(Res.string.sound_differs), str(Res.string.on_page)), tab, { tab = it })
     }
-    val header = @Composable { AppHeader(str(Res.string.comparison), onBack = onBack, subtitle = { Label(str(Res.string.name_page_comma, surahAt(number).name, number.arabic()), type.captionM, colors.textSecondary) }) }
+    val header = @Composable { AppHeader(str(Res.string.comparison), onBack = onBack, subtitle = { Label(str(Res.string.name_page_comma, surahAt(number).name, number.arabic()), type.mushafXs, colors.textSecondary) }) }
     if (tab < 2) {
         Screen(header, gap = Space.s12) {
             Column { top() }
@@ -160,7 +160,7 @@ private fun DifferenceCard(difference: Difference, base: Riwayah, other: Riwayah
             if (i > 0) Divider(Modifier.padding(vertical = Space.s10))
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
                 Label(riwayah.short, type.captionM, colors.textSecondary)
-                Label(difference.ayah.placeIn(riwayah), type.captionM, colors.textSecondary)
+                Label(difference.ayah.placeIn(riwayah), type.mushafXs, colors.textSecondary)
             }
             RiwayahText(difference, riwayah, text, 20.sp, colors.textPrimary, colors.actionHighlight, colors.textOnHighlight, colors.surfaceTrack)
         }

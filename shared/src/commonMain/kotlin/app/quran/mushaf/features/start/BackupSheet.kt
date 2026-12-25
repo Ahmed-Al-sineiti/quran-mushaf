@@ -29,7 +29,7 @@ import app.quran.mushaf.resources.riwayah
 fun BackupSheet(onRestore: () -> Unit) = Sheet(str(Res.string.backup_found), footer = { Button(str(Res.string.backup_restore), onRestore, Modifier.fillMaxWidth()) }) {
     Label(str(Res.string.backup_when), type.bodyM, colors.textSecondary)
     InfoRow(str(Res.string.riwayah), Riwayah.Hafs.fullName)
-    InfoRow(str(Res.string.last_page), str(Res.string.backup_page))
+    InfoRow(str(Res.string.last_page), str(Res.string.backup_page), valueStyle = type.mushafL)
     InfoRow(str(Res.string.hifz_plans), count(Res.string.count_plans, 2))
     InfoRow(str(Res.string.bookmarks), count(Res.string.count_marks, 6), last = true)
 }

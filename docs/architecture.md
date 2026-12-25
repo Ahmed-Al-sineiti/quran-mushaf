@@ -113,7 +113,7 @@ Names are those of the Figma page Design System, which has 48 component sets. Th
 
 - Mushaf Page serves reading, listening, comparison and the hifz session. It must be able to colour a word, light an ayah, mark an ayah and hide words
 - Keyboard and Key are drawings of the phone's own keyboard. They are not built
-- Fonts: Rubik for the interface, Amiri for the text of the tafsir. Amiri is not in the repository yet
+- Fonts: Rubik for the interface, Amiri for the details of the mushaf and the text of the tafsir, and the names font of quran-engine for surah names
 
 ## 4. Data
 | Comes with the app | Downloaded when asked | Saved for the user |
@@ -168,7 +168,7 @@ There is no blur anywhere in the design. None of these solutions changes how a s
 |---|---|---|
 | The mushaf page: about 15 lines, coloured words, marks | A3, A7, A14 | Draw it as one surface, not a component per word. Keep the page and its two neighbours only |
 | Star and ornament images, up to 5 MB each in memory when opened at full size | A1, A2, A6, A9, A11, A13, A15, A16 | One image per background, loaded at the size of the phone and released with its screen. Cards share one copy |
-| Surah names, very detailed shapes in Figma | A4, A10 and every page header | Do not use the Figma shapes. quran-engine has all 114 names in one font file of about 130 KB, in the same calligraphy |
+| Surah names, very detailed shapes in Figma | A4, A10 and every page header | Do not use the Figma shapes. quran-engine has all 114 names in one font file, in the same calligraphy. It is 348 KB as TTF, which Android 7 needs |
 | Sound wave that moves with the recitation | Player, A14 | Move it with the position of the sound, a few times a second, and redraw it alone. Stop it when it is not visible |
 | A sheet over a sheet over the mushaf | B6, B7, B13 | The page underneath is not redrawn while a sheet is open |
 | Search in 77 thousand words while typing | O1 | Prepared index, off the main thread, loaded on first use |

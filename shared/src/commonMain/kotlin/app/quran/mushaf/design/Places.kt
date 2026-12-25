@@ -29,7 +29,7 @@ fun Ayah.place(): String = str(Res.string.place_ayah, surah(surah).name, number.
 
 /** "مكية · ٧ آيات" */
 @Composable
-fun Surah.about(): String = (if (medinan) str(Res.string.medinan) else str(Res.string.makki)) + " · " + count(Res.string.count_ayat, ayat)
+fun Surah.about(between: String = " · "): String = (if (medinan) str(Res.string.medinan) else str(Res.string.makki)) + between + count(Res.string.count_ayat, ayat)
 
 /** Room around what floats at the bottom of a screen. */
 @Composable

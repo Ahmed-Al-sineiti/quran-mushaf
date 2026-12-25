@@ -35,13 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.quran.mushaf.resources.Res
 import app.quran.mushaf.resources.quran_hafs
-import app.quran.mushaf.resources.surah_name
 import org.jetbrains.compose.resources.Font
-
-/** The name of a surah. The calligraphy of quran-engine replaces this text in one place, here. */
-@Composable
-fun SurahName(name: String, size: TextUnit = 20.sp, color: Color = colors.textPrimary, modifier: Modifier = Modifier) =
-    Label(str(Res.string.surah_name, name), type.headingM.copy(fontSize = size, lineHeight = size * 1.5f), color, modifier, maxLines = 1)
 
 /** A few words of the Quran in a list, a card or a sheet. The mushaf page is not drawn with it. */
 @Composable

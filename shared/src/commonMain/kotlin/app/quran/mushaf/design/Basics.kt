@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import app.quran.mushaf.resources.Res
 import app.quran.mushaf.resources.count_none
 import app.quran.mushaf.resources.icon_alt_arrow_left_linear
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -75,7 +77,15 @@ fun Label(
     modifier: Modifier = Modifier,
     align: TextAlign = TextAlign.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
-) = BasicText(text, modifier, style.copy(color = color, textAlign = align), overflow = TextOverflow.Ellipsis, maxLines = maxLines)
+) = BasicText(text, if (style.fontFamily == type.mushafS.fontFamily) modifier.exactLines(style) else modifier, style.copy(color = color, textAlign = align), overflow = TextOverflow.Ellipsis, maxLines = maxLines)
+
+/** Amiri is taller than its lines in Figma, and Android then adds the difference over the first line and under the last. This takes it away. */
+private fun Modifier.exactLines(style: TextStyle) = layout { measurable, constraints ->
+    val text = measurable.measure(constraints.copy(minHeight = 0))
+    val line = style.lineHeight.toPx()
+    val height = ((text.height / line + 0.05f).toInt().coerceAtLeast(1) * line).roundToInt().coerceAtLeast(constraints.minHeight)
+    layout(text.width, height) { text.place(0, (height - text.height) / 2) }
+}
 
 /** For words in a place that cannot grow, such as the tabs: they follow the text size of the phone up to a limit. */
 @Composable

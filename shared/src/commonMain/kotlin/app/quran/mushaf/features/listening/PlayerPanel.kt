@@ -64,7 +64,7 @@ fun PlayerPanel(recitation: Recitation, user: UserData, modifier: Modifier, onSe
                 Label(str(Res.string.sheikh, reciter.name.substringAfterLast(' ')), type.titleM, maxLines = 1)
                 val place = if (recitation.repeat == Repeat.Range) str(Res.string.range_round, recitation.from.arabic(), recitation.to.arabic(), recitation.round.arabic(), recitation.times.arabic())
                 else str(Res.string.ayah_riwayah, ayah.number.arabic(), reciter.riwayah.short)
-                Label(place, type.captionM, colors.textSecondary, maxLines = 1)
+                Label(place, type.mushafXs, colors.textSecondary, maxLines = 1)
             }
             IconButton(Res.drawable.icon_tuning_2_linear, str(Res.string.recitation_settings), onSettings, style = IconButtonStyle.Soft)
             IconButton(Res.drawable.icon_close_linear, str(Res.string.recitation_end), recitation::stop, style = IconButtonStyle.Soft)

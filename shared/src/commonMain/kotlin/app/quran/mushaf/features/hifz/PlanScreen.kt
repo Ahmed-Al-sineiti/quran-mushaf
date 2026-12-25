@@ -75,7 +75,7 @@ fun PlanScreen(plan: Plan, today: Day, onBack: () -> Unit, onOptions: () -> Unit
                 IconButton(Res.drawable.icon_menu_dots_bold, str(Res.string.plan_options), onOptions, style = IconButtonStyle.HeroSoft)
             }
             Column(Modifier.padding(start = Space.s8, end = Space.s8, top = Space.s12, bottom = Space.s24)) {
-                PlanName(plan, 44.sp, colors.textOnHero)
+                PlanName(plan, 56.sp, colors.textOnHero)
                 Label(if (plan.finished) str(Res.string.plan_state) else if (plan.revision) str(Res.string.revise_all) else str(Res.string.ends_at), type.bodyM, colors.textOnHeroMuted)
                 Label(if (plan.finished) str(Res.string.plan_complete) else if (plan.paused) str(Res.string.plan_paused) else if (plan.revision) plan.cycleText() else plan.endsOn(today).full(), type.displayM, colors.textOnHero)
                 PageBars(plan, today, 24.dp, colors.surfaceWhite, colors.actionGold, colors.overlayWhite20, Modifier.padding(top = Space.s24, bottom = Space.s10))

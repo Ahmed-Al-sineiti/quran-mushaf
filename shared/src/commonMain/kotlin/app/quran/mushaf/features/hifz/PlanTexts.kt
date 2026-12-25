@@ -36,8 +36,8 @@ internal fun Plan.shortName(): String = if (surah != null) surah(surah).name els
 @Composable
 internal fun PlanName(plan: Plan, size: TextUnit, color: Color = colors.textPrimary, modifier: Modifier = Modifier) {
     val number = plan.surah
-    if (number != null) SurahName(surah(number).name, size, color, modifier)
-    else Label(plan.shortName(), type.headingM.copy(fontSize = size, lineHeight = size * 1.5f), color, modifier, maxLines = 1)
+    if (number != null) SurahName(number, size, color, modifier)
+    else Label(plan.shortName(), type.headingM.copy(fontSize = size * 0.8f, lineHeight = size * 1.5f), color, modifier, maxLines = 1)
 }
 
 @Composable

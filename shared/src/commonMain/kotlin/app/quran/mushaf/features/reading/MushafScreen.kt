@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -25,7 +26,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size as GeometrySize
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
@@ -42,6 +42,7 @@ import app.quran.mushaf.design.IconButton
 import app.quran.mushaf.design.IconButtonStyle
 import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.MaxWidth
+import app.quran.mushaf.design.Rise
 import app.quran.mushaf.design.Size
 import app.quran.mushaf.design.Space
 import app.quran.mushaf.design.SurahName
@@ -109,13 +110,13 @@ fun MushafScreen(
             Header(user, onIndex, onSearch)
             HorizontalPager(pager, Modifier.weight(1f).padding(top = Space.s12), beyondViewportPageCount = 1, key = { it }) { index ->
                 val page = remember(text, index) { text?.page(index + 1) }
-                Column(Modifier.widthIn(max = MaxWidth).fillMaxSize().padding(horizontal = Space.s12), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = MaxWidth).fillMaxSize().padding(horizontal = Space.s12), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (page != null) {
                         PageView(page, PageMarks(state.selected ?: state.lit, playing, bookmarks, { difference(it) != null }), Modifier.weight(1f).fillMaxWidth(), onAyah = { state.lit = null; onAyah(it) }, onWord = onWord)
                     } else {
                         Spacer(Modifier.weight(1f))
                     }
-                    Box(Modifier.heightIn(min = Size.s56), Alignment.Center) { Label((index + 1).arabic(), type.titleXs, colors.textSecondary) }
+                    Box(Modifier.heightIn(min = Size.s56), Alignment.Center) { Label((index + 1).arabic(), type.mushafXl, colors.textSecondary) }
                 }
             }
             Spacer(Modifier.floating().height(84.dp))
@@ -133,13 +134,14 @@ fun MushafScreen(
     }
 }
 
-/** The oval of Figma: its middle is under the screen, and it is wider than it. */
-private fun DrawScope.rise(light: List<Pair<Float, Color>>) {
+/** The oval of Figma: its middle is under the screen, and it is wider than the screen. */
+private fun DrawScope.rise(light: Rise) {
+    light.under?.let { drawRect(it) }
     val center = Offset(size.width / 2, size.height * 1.08f)
-    val radius = size.width * 1.2f
+    val radius = size.width * light.width
     val flat = size.height * 0.46f / radius
     scale(1f, flat, center) {
-        drawRect(Brush.radialGradient(*light.toTypedArray(), center = center, radius = radius), Offset(0f, center.y - radius), GeometrySize(size.width, radius))
+        drawRect(Brush.radialGradient(*light.stops.toTypedArray(), center = center, radius = radius), Offset(0f, center.y - radius), GeometrySize(size.width, radius))
     }
 }
 
@@ -151,8 +153,8 @@ private fun Header(user: UserData, onIndex: () -> Unit, onSearch: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = Space.s16).heightIn(min = Size.s52), Arrangement.spacedBy(Space.s8), Alignment.CenterVertically) {
         IconButton(Res.drawable.icon_list_linear, str(Res.string.index), onIndex)
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (named) SurahName(Surahs.last { it.page < user.page }.name, 22.sp)
-            Label(line, if (named) type.captionM else type.bodyM, colors.textSecondary, maxLines = 1)
+            if (named) SurahName(Surahs.last { it.page < user.page }.number, 24.sp)
+            Label(line, if (named) type.mushafXxs else type.mushafL, colors.textSecondary, maxLines = 1)
         }
         IconButton(Res.drawable.icon_magnifier_linear, str(Res.string.search), onSearch)
     }

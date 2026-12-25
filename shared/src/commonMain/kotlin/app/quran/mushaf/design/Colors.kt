@@ -71,8 +71,11 @@ class Colors(
     val actionInkSolid: Color,
     /** The gradient behind every screen. Repeated in androidApp's colors.xml for the moment before the first frame. */
     val background: Brush,
-    /** The light that rises from the bottom of the mushaf while it is recited. Only the dark design has it. */
-    val listening: List<Pair<Float, Color>>?,
+    /** The round play buttons of a list. */
+    val actionPlay: Color,
+    /** The light that rises from the bottom of the mushaf while it is recited: sunrise in the light design, dawn in the dark one. */
+    val listening: Rise,
+    val band: BandColors,
 )
 
 val LightColors = Colors(
@@ -138,7 +141,12 @@ val LightColors = Colors(
     surfaceNotification = Color(0xF0F5F2FB),
     actionInkSolid = Color(0xFF1C1640),
     background = Brush.verticalGradient(0f to Color(0xFFFFFFFF), 0.45f to Color(0xFFFFFFFF), 1f to Color(0xFFF1EDFA)),
-    listening = null,
+    actionPlay = Color(0xFFFFE9BF),
+    listening = Rise(1.25f, Color(0xFFFFFFFF), listOf(0f to Color(0xFFFFB876), 0.23f to Color(0xFFFFCDA3), 0.44f to Color(0xFFF8D8DF), 0.66f to Color(0xB3ECE1FB), 1f to Color(0x00ECE1FB))),
+    band = BandColors(
+        panel = Color(0xFFE9E3F7), line = Color(0xFF8F7CCB), stems = Color(0xFF8F7CCB), leaves = Color(0xFFA998DC),
+        petalsBehind = Color(0xFFC3B5EA), petals = Color(0xFF6B57B0), dots = Color(0xFFE0872B), plate = Color(0xFFFFFFFF),
+    ),
 )
 
 val DarkColors = Colors(
@@ -204,7 +212,20 @@ val DarkColors = Colors(
     surfaceNotification = Color(0xF0F5F2FB),
     actionInkSolid = Color(0xFF1A1330),
     background = Brush.verticalGradient(0f to Color(0xFF080B1D), 0.6f to Color(0xFF0D1130), 1f to Color(0xFF171A45)),
-    listening = listOf(0f to Color(0xFFF0A25E), 0.26f to Color(0xFFB4527A), 0.52f to Color(0xFF45337E), 1f to Color(0x0014163A)),
+    actionPlay = Color(0xFFFFD08A),
+    listening = Rise(1.2f, null, listOf(0f to Color(0xFFF0A25E), 0.26f to Color(0xFFB4527A), 0.52f to Color(0xFF45337E), 1f to Color(0x0014163A))),
+    band = BandColors(
+        panel = Color(0xFF20245A), line = Color(0xFF6A70C4), stems = Color(0xFF7F85D6), leaves = Color(0xFF6A70C4),
+        petalsBehind = Color(0xFF5B61B8), petals = Color(0xFFC3C6F5), dots = Color(0xFFFFD08A), plate = Color(0xFF0D1130),
+    ),
 )
 
 val LocalColors = staticCompositionLocalOf { LightColors }
+
+/** An oval of light. [width] is its half width beside the width of the screen, and [under] the colour that covers the screen below it. */
+@Immutable
+class Rise(val width: Float, val under: Color?, val stops: List<Pair<Float, Color>>)
+
+/** Surah Title Band in Figma. */
+@Immutable
+class BandColors(val panel: Color, val line: Color, val stems: Color, val leaves: Color, val petalsBehind: Color, val petals: Color, val dots: Color, val plate: Color)

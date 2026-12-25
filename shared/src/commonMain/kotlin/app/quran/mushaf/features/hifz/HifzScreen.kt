@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.Size as GeometrySize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -226,12 +227,12 @@ private fun Mark(mark: DayMark) = Box(Modifier.size(26.dp), Alignment.Center) {
 }
 
 @Composable
-private fun DayRow(mark: DayMark, name: String, note: String, modifier: Modifier = Modifier, strong: Boolean = false, arrow: DrawableResource? = null) {
+private fun DayRow(mark: DayMark, name: String, note: String, modifier: Modifier = Modifier, strong: Boolean = false, arrow: DrawableResource? = null, noteStyle: TextStyle = type.bodyS) {
     Row(modifier.fillMaxWidth().heightIn(min = Size.s52), Arrangement.spacedBy(Space.s16), Alignment.CenterVertically) {
         Mark(mark)
         Label(name, if (strong) type.titleM else type.labelM, if (strong || mark == DayMark.Done || mark == DayMark.Missed) colors.textPrimary else colors.textSecondary)
         Row(Modifier.weight(1f), Arrangement.spacedBy(Space.s6, Alignment.End), Alignment.CenterVertically) {
-            Label(note, type.bodyS, colors.textSecondary, Modifier.weight(1f, fill = false), TextAlign.End)
+            Label(note, noteStyle, colors.textSecondary, Modifier.weight(1f, fill = false), TextAlign.End)
             if (arrow != null) Icon(arrow, 18.dp, colors.textSecondary)
         }
     }
@@ -280,7 +281,7 @@ private fun Days(plans: List<Plan>, today: Day, actions: HifzActions) {
 private fun WorkRow(mark: DayMark, day: Day, work: List<Pair<Plan, Portion>>, named: Boolean) {
     if (work.size == 1) {
         val (plan, portion) = work[0]
-        DayRow(mark, day.short(), if (named) plan.shortName() + "، " + portion.label() else portion.label())
+        DayRow(mark, day.short(), if (named) plan.shortName() + "، " + portion.label() else portion.label(), noteStyle = type.mushafS)
         return
     }
     var open by rememberSaveable { mutableStateOf(false) }
@@ -290,9 +291,9 @@ private fun WorkRow(mark: DayMark, day: Day, work: List<Pair<Plan, Portion>>, na
         work.forEachIndexed { i, (plan, portion) ->
             if (i > 0) Divider()
             Row(Modifier.heightIn(min = Size.s48), Arrangement.spacedBy(Space.s10), Alignment.CenterVertically) {
-                PlanName(plan, 17.sp, modifier = Modifier.weight(1f))
+                PlanName(plan, 21.sp, modifier = Modifier.weight(1f))
                 Label(plan.kind(), type.captionM, colors.textSecondary)
-                Label(portion.label(), type.labelS)
+                Label(portion.label(), type.mushafS)
             }
         }
     }
@@ -301,7 +302,7 @@ private fun WorkRow(mark: DayMark, day: Day, work: List<Pair<Plan, Portion>>, na
 @Composable
 private fun PlanCard(plan: Plan, today: Day, actions: HifzActions) = HeroCard {
     Column(Modifier.padding(start = Space.s16, end = Space.s16, top = Space.s14)) {
-        PlanName(plan, 26.sp, colors.textOnHero, Modifier.fillMaxWidth().press { actions.onOpen(plan) })
+        PlanName(plan, 32.sp, colors.textOnHero, Modifier.fillMaxWidth().press { actions.onOpen(plan) })
         Row(Modifier.padding(top = Space.s4), Arrangement.spacedBy(Space.s8)) {
             val portion = plan.portionOn(today, today)
             val review = plan.review(today)
@@ -331,7 +332,7 @@ private fun Work(icon: DrawableResource, title: String, portion: Portion, main: 
             Icon(icon, 18.dp, color)
             Label(title, type.titleS, color)
         }
-        Label(portion.label(), type.captionM, if (main) color else colors.textOnHeroMuted)
+        Label(portion.label(), type.mushafXs, if (main) color else colors.textOnHeroMuted)
     }
 }
 
@@ -350,7 +351,7 @@ private fun DoneCard(plan: Plan, several: Boolean, onUndo: () -> Unit) = Column(
 @Composable
 private fun MissedCard(plan: Plan, today: Day, onChange: (Plan) -> Unit) = HeroCard {
     Column(Modifier.padding(Space.s16)) {
-        PlanName(plan, 26.sp, colors.textOnHero)
+        PlanName(plan, 32.sp, colors.textOnHero)
         Label(str(Res.string.missed_ask, count(Res.string.count_days, plan.missed(today).size)), type.headingS, colors.textOnHero, Modifier.padding(top = Space.s8, bottom = Space.s14))
         Column(verticalArrangement = Arrangement.spacedBy(Space.s8)) {
             Choice(str(Res.string.amount_same, plan.amountText()), str(Res.string.ends_on, plan.endsOn(today).full())) { onChange(plan.copy(settled = today)) }
@@ -396,7 +397,7 @@ private fun emptyNote(plans: List<Plan>, day: Day) = if (plans.isNotEmpty() && p
 @Composable
 private fun WeekCard(plan: Plan, portion: Portion, done: Boolean, onClick: () -> Unit) = Column(Modifier.fillMaxWidth().card().press(CardShape, onClick = onClick).padding(horizontal = Space.s20, vertical = Space.s16)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        PlanName(plan, 22.sp, modifier = Modifier.weight(1f))
+        PlanName(plan, 28.sp, modifier = Modifier.weight(1f))
         Chevron()
     }
     if (!plan.revision && plan.reviewFirst && !done && portion.first > plan.firstPage) WeekLine(str(Res.string.review_do), Portion(plan.firstPage, portion.first - 1), false)
@@ -406,5 +407,5 @@ private fun WeekCard(plan: Plan, portion: Portion, done: Boolean, onClick: () ->
 @Composable
 private fun WeekLine(name: String, portion: Portion, strong: Boolean) = Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
     Label(name, type.bodyM, colors.textSecondary)
-    Label(portion.label(), if (strong) type.titleS else type.bodyM)
+    Label(portion.label(), if (strong) type.mushafM else type.mushafS)
 }

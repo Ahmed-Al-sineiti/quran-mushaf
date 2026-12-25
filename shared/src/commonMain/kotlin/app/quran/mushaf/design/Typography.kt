@@ -10,12 +10,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import app.quran.mushaf.resources.Res
+import app.quran.mushaf.resources.amiri
 import app.quran.mushaf.resources.rubik
+import app.quran.mushaf.resources.surah_names
 import org.jetbrains.compose.resources.Font
 
-/** The Figma text styles: Heading/L is headingL. Tafsir/L and Tafsir/M come with their font, Amiri, in ticket 402. */
+/** The Figma text styles: Heading/L is headingL. Rubik is for the interface, and Amiri for what the mushaf says of itself: a page, an ayah, a juz. */
 @Immutable
-class Typography(rubik: FontFamily) {
+class Typography(rubik: FontFamily, amiri: FontFamily, names: FontFamily) {
     val displayXl = rubik.style(FontWeight.Medium, 92, 104)
     val displayL = rubik.style(FontWeight.Bold, 46, 60)
     val displayM = rubik.style(FontWeight.Bold, 28, 44)
@@ -33,6 +35,16 @@ class Typography(rubik: FontFamily) {
     val labelS = rubik.style(FontWeight.Medium, 14, 22)
     val captionM = rubik.style(FontWeight.Normal, 13, 20)
     val captionS = rubik.style(FontWeight.Medium, 12, 18)
+    val mushafXxl = amiri.style(FontWeight.Normal, 22, 26)
+    val mushafXl = amiri.style(FontWeight.Normal, 20, 24)
+    val mushafL = amiri.style(FontWeight.Normal, 19, 26)
+    val mushafM = amiri.style(FontWeight.Normal, 18, 26)
+    val mushafS = amiri.style(FontWeight.Normal, 17, 24)
+    val mushafXs = amiri.style(FontWeight.Normal, 16, 20)
+    val mushafXxs = amiri.style(FontWeight.Normal, 16, 18)
+
+    /** Each glyph is the whole name of a surah. Only SurahName and the band of the page draw with it. */
+    val surahName = TextStyle(fontFamily = names)
 }
 
 private fun FontFamily.style(weight: FontWeight, size: Int, lineHeight: Int) = TextStyle(
@@ -47,7 +59,9 @@ private fun FontFamily.style(weight: FontWeight, size: Int, lineHeight: Int) = T
 @Composable
 internal fun rememberTypography(): Typography {
     val fonts = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { Font(Res.font.rubik, it) }
-    return remember(fonts) { Typography(FontFamily(fonts)) }
+    val amiri = Font(Res.font.amiri)
+    val names = Font(Res.font.surah_names)
+    return remember(fonts, amiri, names) { Typography(FontFamily(fonts), FontFamily(amiri), FontFamily(names)) }
 }
 
 val LocalTypography = staticCompositionLocalOf<Typography> { error("Text is drawn inside Theme") }

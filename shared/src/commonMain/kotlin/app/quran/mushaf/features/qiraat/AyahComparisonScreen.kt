@@ -88,7 +88,7 @@ private fun Half(ayah: Ayah, difference: Difference?, riwayah: Riwayah, text: Mu
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Label(riwayah.fullName, type.headingM, color)
-                Label(ayah.placeIn(riwayah), type.bodyS, color)
+                Label(ayah.placeIn(riwayah), type.mushafS, color)
             }
             IconButton(Res.drawable.icon_play_bold, str(Res.string.listen_to, riwayah.fullName), { overlays.say(later) }, style = button, size = Size.s52)
         }

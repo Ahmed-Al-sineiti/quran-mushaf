@@ -168,9 +168,9 @@ private fun SessionHeader(plan: Plan, page: Int, review: Boolean, onClose: () ->
     val scale = LocalDensity.current.fontScale
     val name = if (maxWidth < 340.dp * scale) Modifier.padding(start = Size.s48, end = 104.dp * scale) else Modifier
     Column(name, horizontalAlignment = Alignment.CenterHorizontally) {
-        PlanName(plan, 18.sp)
+        PlanName(plan, 23.sp)
         val kind = if (review) str(Res.string.revision) else str(Res.string.reciting)
-        Label(kind + " · " + str(Res.string.page_number, page.arabic()), type.captionM, colors.textSecondary)
+        Label(kind + " · " + str(Res.string.page_number, page.arabic()), type.mushafXxs, colors.textSecondary)
     }
     IconButton(Res.drawable.icon_close_linear, str(Res.string.session_end), onClose, Modifier.align(Alignment.CenterStart), IconButtonStyle.Ghost)
     Button(str(Res.string.portion_finish), onDone, Modifier.align(Alignment.CenterEnd), ButtonStyle.Secondary, ButtonSize.S, textStyle = type.titleXs)

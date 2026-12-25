@@ -85,7 +85,7 @@ fun PlansScreen(plans: List<Plan>, today: Day, onBack: () -> Unit, onNew: (Boole
 @Composable
 private fun PlanItem(plan: Plan, today: Day, onClick: () -> Unit) = Column(Modifier.fillMaxWidth().card().press(CardShape, onClick = onClick).padding(start = Space.s18, end = Space.s18, top = Space.s12, bottom = Space.s14)) {
     Row(Modifier.heightIn(min = Size.s48), verticalAlignment = Alignment.CenterVertically) {
-        PlanName(plan, 24.sp, modifier = Modifier.weight(1f))
+        PlanName(plan, 31.sp, modifier = Modifier.weight(1f))
         Tag(plan.kind(), if (plan.revision) colors.surfaceGoldSoft else colors.surfaceMuted)
     }
     PageBars(plan, today, 14.dp, colors.actionBrand, colors.actionAccent, colors.surfaceTrack, Modifier.padding(top = Space.s8, bottom = Space.s10))
@@ -123,7 +123,7 @@ internal fun PageBars(plan: Plan, today: Day, height: Dp, done: Color, now: Colo
 private fun RestingRow(plan: Plan, onOpen: () -> Unit, onAction: () -> Unit) = Row(Modifier.fillMaxWidth().press(onClick = onOpen).heightIn(min = 66.dp), Arrangement.spacedBy(Space.s12), Alignment.CenterVertically) {
     Icon(if (plan.finished) Res.drawable.icon_check_circle_bold else Res.drawable.icon_pause_circle_linear, 26.dp, if (plan.finished) colors.textBrand else colors.textSecondary)
     Column(Modifier.weight(1f)) {
-        PlanName(plan, 18.sp)
+        PlanName(plan, 23.sp)
         val pages = count(Res.string.count_pages, plan.pages)
         Label(if (plan.finished) str(Res.string.plan_finished, pages) else str(Res.string.plan_paused_at, plan.pagesDone.arabic(), pages), type.captionM, colors.textSecondary)
     }
