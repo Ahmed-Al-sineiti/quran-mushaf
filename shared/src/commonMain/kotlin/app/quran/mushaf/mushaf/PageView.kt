@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size as GeometrySize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
@@ -64,6 +65,8 @@ class PageMarks(
     /** Words with a highlight of their own. */
     val lit: (Word) -> Boolean = { false },
     val hidden: (Word) -> Boolean = { false },
+    /** Words whose marks change while the page is open. They are drawn by themselves, and the rest is kept as a picture and not drawn again. */
+    val apart: Set<Word>? = null,
 )
 
 /** [area] is where a touch counts, [body] the word itself and [end] the sign that ends its ayah. */
@@ -134,26 +137,9 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
             val hit = layout.words.filter { at.y in it.area.top..it.area.bottom }.minByOrNull { maxOf(it.area.left - at.x, at.x - it.area.right, 0f) }
             if (hit != null) if (onAnyWord != null) onAnyWord(hit.word) else if (onWord != null && marks.differs(hit.word)) onWord(hit.word) else onAyah(hit.word.ayah)
         }
-        // A layer of its own, so turning the page moves the drawing without repeating it.
-        Canvas(Modifier.fillMaxSize().graphicsLayer().pointerInput(Unit) { detectTapGestures { tap(it) } }) {
+        val drawWords: DrawScope.(List<WordBox>) -> Unit = { boxes ->
             val bar = layout.line * 0.3f
-            layout.titles.forEach { (surah, area) ->
-                with(band) { draw(area, c.band) }
-                val unit = area.height / SurahBand.HEIGHT
-                val name = measurer.measure(surahGlyph(surah), nameStyle.copy(fontSize = (SurahBand.NAME * surahGlyphScale(surah) * unit).toSp()), softWrap = false, maxLines = 1)
-                drawText(name, c.textPrimary, Offset(area.center.x - name.size.width / 2, area.top + SurahBand.NAME_LINE * unit - name.firstBaseline))
-            }
-            layout.ink?.let { placed ->
-                (placed.page.basmalahs + placed.page.signs).forEach { draw(placed, it, if (marks.playing != null) c.textDimmed else c.textPrimary) }
-            }
-            layout.basmalahs.forEach { drawRoundRect(c.surfaceTrack, Offset(it.left, it.center.y - bar / 2), GeometrySize(it.width, bar), CornerRadius(bar / 2)) }
-            // The dark design shows the recited ayah by its colour alone, over the light at the bottom of the screen.
-            val raised = marks.selected ?: marks.playing.takeIf { c !== DarkColors }
-            layout.words.filter { it.word.ayah == raised }.groupBy { it.area.top }.values.forEach { row ->
-                val left = row.minOf { it.area.left }
-                drawRoundRect(c.actionHighlight, Offset(left, row[0].area.top + layout.line * 0.03f), GeometrySize(row.maxOf { it.area.right } - left, layout.line * 0.94f), CornerRadius(12.dp.toPx()))
-            }
-            layout.words.forEach { box ->
+            boxes.forEach { box ->
                 val ayah = box.word.ayah
                 val chosen = ayah == marks.selected
                 val lit = marks.lit(box.word)
@@ -194,6 +180,30 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
                     if (marked) translate(-10.dp.toPx(), center.y - 9.dp.toPx()) { with(ribbon) { draw(GeometrySize(8.dp.toPx(), 18.dp.toPx())) } }
                 }
             }
+        }
+        val apart = marks.apart
+        val (quick, still) = remember(layout, apart) { if (apart == null) emptyList<WordBox>() to layout.words else layout.words.partition { it.word in apart } }
+        if (quick.isNotEmpty()) Canvas(Modifier.fillMaxSize().graphicsLayer()) { drawWords(quick) }
+        // A layer of its own, so turning the page moves the drawing without repeating it.
+        Canvas(Modifier.fillMaxSize().graphicsLayer { if (apart != null) compositingStrategy = CompositingStrategy.Offscreen }.pointerInput(Unit) { detectTapGestures { tap(it) } }) {
+            val bar = layout.line * 0.3f
+            layout.titles.forEach { (surah, area) ->
+                with(band) { draw(area, c.band) }
+                val unit = area.height / SurahBand.HEIGHT
+                val name = measurer.measure(surahGlyph(surah), nameStyle.copy(fontSize = (SurahBand.NAME * surahGlyphScale(surah) * unit).toSp()), softWrap = false, maxLines = 1)
+                drawText(name, c.textPrimary, Offset(area.center.x - name.size.width / 2, area.top + SurahBand.NAME_LINE * unit - name.firstBaseline))
+            }
+            layout.ink?.let { placed ->
+                (placed.page.basmalahs + placed.page.signs).forEach { draw(placed, it, if (marks.playing != null) c.textDimmed else c.textPrimary) }
+            }
+            layout.basmalahs.forEach { drawRoundRect(c.surfaceTrack, Offset(it.left, it.center.y - bar / 2), GeometrySize(it.width, bar), CornerRadius(bar / 2)) }
+            // The dark design shows the recited ayah by its colour alone, over the light at the bottom of the screen.
+            val raised = marks.selected ?: marks.playing.takeIf { c !== DarkColors }
+            layout.words.filter { it.word.ayah == raised }.groupBy { it.area.top }.values.forEach { row ->
+                val left = row.minOf { it.area.left }
+                drawRoundRect(c.actionHighlight, Offset(left, row[0].area.top + layout.line * 0.03f), GeometrySize(row.maxOf { it.area.right } - left, layout.line * 0.94f), CornerRadius(12.dp.toPx()))
+            }
+            drawWords(still)
         }
     }
 }

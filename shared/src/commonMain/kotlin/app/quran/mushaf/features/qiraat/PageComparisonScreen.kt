@@ -37,6 +37,7 @@ import app.quran.mushaf.data.MushafPage
 import app.quran.mushaf.data.MushafText
 import app.quran.mushaf.data.PageLine
 import app.quran.mushaf.data.Riwayah
+import app.quran.mushaf.data.Word
 import app.quran.mushaf.data.between
 import app.quran.mushaf.data.difference
 import app.quran.mushaf.data.differences
@@ -137,9 +138,15 @@ fun PageComparisonScreen(number: Int, firstBase: Riwayah, firstOther: Riwayah, t
             Column(Modifier.widthIn(max = MaxWidth).padding(start = Space.s16, end = Space.s16, top = Space.s12)) { top() }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val inset = WindowInsets.safeDrawing.getBottom(density).toFloat()
-                val covered = { if (current != null) fold.covered else inset }
+                val hasCard = current != null
+                val covered = { if (hasCard) fold.covered else inset }
                 if (page != null) {
-                    val marks = PageMarks(differs = { word -> found.any { it.inWriting && it.isWord(word) } }, sounds = { word -> found.any { !it.inWriting && it.isWord(word) } }, lit = { current?.isWord(it) == true })
+                    // Comparing the letters of every word is slow, so it is done once and not with each step.
+                    val at = remember(page, steps) { page.placesOf(steps) }
+                    // The lit word is read while drawing, so a step draws the differing words only.
+                    val marks = remember(at) {
+                        PageMarks(differs = { word -> at[word].orEmpty().any { it.inWriting } }, sounds = { word -> at[word].orEmpty().any { !it.inWriting } }, lit = { word -> at[word]?.let { steps[step.coerceAtMost(steps.lastIndex)] in it } == true }, apart = at.keys)
+                    }
                     ComparisonPage(page, marks, scroll, places, { places = it }, covered) { word -> steps.indexOfFirst { it.isWord(word) }.let { if (it >= 0) step = it } }
                 }
                 if (current != null) StepCard(current, step.coerceAtMost(steps.lastIndex), steps.size, base, other, text, fold, Modifier.align(Alignment.BottomCenter)) {
@@ -192,6 +199,10 @@ internal fun Ayah.placeIn(riwayah: Riwayah): String {
     val own = numberIn(riwayah) ?: return ""
     return if (own == number) str(Res.string.ayah_number, own.arabic()) else str(Res.string.ayah_in_count, own.arabic())
 }
+
+/** The differences at each word of the page that has any. */
+private fun MushafPage.placesOf(found: List<Difference>): Map<Word, List<Difference>> =
+    lines.filterIsInstance<PageLine.Words>().flatMap { it.words }.associateWith { word -> found.filter { it.isWord(word) } }.filterValues { it.isNotEmpty() }
 
 /** The differences in the order they are read. */
 private fun MushafPage?.inOrder(found: List<Difference>): List<Difference> {

@@ -36,12 +36,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size as GeometrySize
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -170,27 +173,38 @@ internal suspend fun ScrollState.show(word: (Word) -> Boolean, places: PagePlace
 internal fun ComparisonPage(page: MushafPage, marks: PageMarks, scroll: ScrollState, places: PagePlaces?, onPlaced: (PagePlaces) -> Unit, covered: () -> Float, onWord: (Word) -> Unit) = Box(
     Modifier
         .fillMaxSize()
-        // The fade takes away from the words themselves, so what is behind them shows as it is.
-        .graphicsLayer { compositingStrategy = if (scroll.maxValue > 0) CompositingStrategy.Offscreen else CompositingStrategy.Auto; clip = true }
+        .clipToBounds()
         .drawWithCache {
-            val top = Brush.verticalGradient(listOf(Color.Black, Color.Transparent), 0f, TopFade.toPx())
-            val bottom = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), 0f, BottomFade.toPx())
+            // Whole pixels, or a thin line shows where a strip meets the rest.
+            val topHeight = TopFade.roundToPx().toFloat()
+            val bottomHeight = BottomFade.roundToPx().toFloat()
+            val top = Brush.verticalGradient(listOf(Color.Black, Color.Transparent), 0f, topHeight)
+            val bottom = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), 0f, bottomHeight)
+            val layer = Paint()
             onDrawWithContent {
-                drawContent()
                 val now = scroll.value.toFloat()
-                val hidden = covered()
+                val hidden = covered().roundToInt().toFloat()
                 val fades = pageScroll(scroll, hidden)
                 val above = fades.topFade(now)
                 val below = fades.bottomFade(now)
-                if (above > 0f) drawRect(top, size = GeometrySize(size.width, TopFade.toPx()), alpha = above, blendMode = BlendMode.DstOut)
-                if (below > 0f) translate(top = size.height - hidden - BottomFade.toPx()) {
-                    drawRect(bottom, size = GeometrySize(size.width, hidden + BottomFade.toPx()), alpha = below, blendMode = BlendMode.DstOut)
+                val from = if (above > 0f) topHeight else 0f
+                val to = if (below > 0f) (size.height - hidden - bottomHeight).coerceAtLeast(from) else size.height
+                clipRect(top = from, bottom = to) { this@onDrawWithContent.drawContent() }
+                // The fade takes away from the words themselves, so what is behind them shows as it is. Only the two
+                // strips need a layer of their own, which is much lighter than one for the whole page.
+                fun strip(start: Float, end: Float, fade: Brush, fadeStart: Float, strength: Float) = clipRect(top = start, bottom = end) {
+                    drawContext.canvas.saveLayer(Rect(0f, start, size.width, end), layer)
+                    this@onDrawWithContent.drawContent()
+                    translate(top = fadeStart) { drawRect(fade, size = GeometrySize(size.width, end - fadeStart), alpha = strength, blendMode = BlendMode.DstOut) }
+                    drawContext.canvas.restore()
                 }
+                if (above > 0f) strip(0f, topHeight, top, 0f, above)
+                // Below the round corners of the card nothing shows.
+                if (below > 0f) strip(to, (size.height - hidden + Radius.r32.toPx()).coerceIn(to, size.height), bottom, size.height - hidden - bottomHeight, below)
             }
         }
         .verticalScroll(scroll, overscrollEffect = null),
 ) {
-    // A picture of its own: scrolling moves it, and only a change of the lit word draws it again.
     PageView(
         page, marks,
         Modifier.layout { measurable, constraints ->
@@ -201,7 +215,7 @@ internal fun ComparisonPage(page: MushafPage, marks: PageMarks, scroll: ScrollSt
             layout(constraints.maxWidth, (BeforePage.toPx() + last - first + AfterPage.toPx() + covered()).roundToInt()) {
                 placeable.place((constraints.maxWidth - width) / 2, (BeforePage.toPx() - first).roundToInt())
             }
-        }.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
+        },
         onAnyWord = onWord, onPlaced = onPlaced,
     )
 }

@@ -32,6 +32,9 @@ Weak phones come first: the app must be clearly smooth on 4 GB of RAM, not barel
 |---|---|---|---|---|
 | 201 and the tabs, 25 December 2026 | HONOR NIC-LX2, Android 15, 6 GB | 1.4 MB | 0.47 s | 41 MB |
 | The inside of every screen, 25 December 2026 | The same | 2.2 MB | 0.52 s | 47 MB |
+| The trial of quran-engine with the updated design and the comparison page, 25 December 2026 | The same | 8.4 MB | 0.57 s | 60 MB |
+
+The size and the memory grew with the drawn Hafs pages of the trial, the Amiri font and the font of the surah names. Late frames on the comparison page, two runs: 0% while scrolling, 2.3% to 4.7% while the card opens and closes. A step to another difference costs one late frame of 25 to 31 ms. The phone has 6 GB, so this does not stand for one of 4 GB.
 
 ## Hafs page
 - Hafs is the main riwayah. It is always inside the app and is shown as already available
