@@ -167,7 +167,7 @@ There is no blur anywhere in the design. None of these solutions changes how a s
 |---|---|---|
 | The mushaf page: about 15 lines, coloured words, marks | A3, A7, A14 | Draw it as one surface, not a component per word. Keep the page and its two neighbours only |
 | Star and ornament images, up to 5 MB each in memory when opened at full size | A1, A2, A6, A9, A11, A13, A15, A16 | One image per background, loaded at the size of the phone and released with its screen. Cards share one copy |
-| Surah names, drawn as very detailed shapes | A4, A10 | Prepare them once as a small font or images, not as shapes parsed while scrolling |
+| Surah names, very detailed shapes in Figma | A4, A10 and every page header | Do not use the Figma shapes. quran-engine has all 114 names in one font file of about 130 KB, in the same calligraphy |
 | Sound wave that moves with the recitation | Player, A14 | Move it with the position of the sound, a few times a second, and redraw it alone. Stop it when it is not visible |
 | A sheet over a sheet over the mushaf | B6, B7, B13 | The page underneath is not redrawn while a sheet is open |
 | Search in 77 thousand words while typing | O1 | Prepared index, off the main thread, loaded on first use |
@@ -175,11 +175,17 @@ There is no blur anywhere in the design. None of these solutions changes how a s
 | Whole recitation, about 850 MB in the example | A18, B13 | Written straight to storage, can resume, and free space is checked first |
 | Listening to the user's recitation | A14 | The heaviest point of all. Ticket 709 tries it on a weak phone before any decision |
 
-## 7. Questions for Ahmed
-Nothing here is decided. The ticket is where the answer becomes necessary.
+## 7. Decisions and questions
+**Decided by Ahmed on 25 December 2026**
+- Hafs comes first, drawn with [quran-engine](https://github.com/quran-ws/quran-engine). The other riwayat are solved later
+- Coloured words are built for Hafs first
+- Hiding words in a session is not built now. The mushaf page is designed so that it can be added; the engine already hides and shows single words
+- Surah names come from quran-engine (data v0.8.0), not from Figma, whose 33 names are examples
+
+The questions below are not decided. The ticket is where the answer becomes necessary.
 
 **Conflicts**
-1. **Coloured and hidden words outside Hafs (102).** The design colours single words on the page and hides them in a session. The page files chosen for Warsh, Qalun, Shubah and al-Duri know only the ayah, not the word. What happens there?
+1. **Coloured and hidden words outside Hafs (102). Postponed by Ahmed.** The page files chosen for Warsh, Qalun, Shubah and al-Duri know only the ayah, not the word. To be solved after Hafs.
 2. **The other twelve riwayat (505).** The design lets the user choose any of the 20 to read with. The decision is that only eight have a mushaf. How do the twelve look in B3 and B8?
 3. **Al-Muyassar (105).** The decision is that it comes with the app. In Downloads it has a delete button, and the open tafsir in every example is al-Saadi. Which one opens first?
 4. **Downloading several surahs (604).** The decision allows one surah, several, or everything. B13 offers one surah or everything.
@@ -199,6 +205,5 @@ Nothing here is decided. The ticket is where the answer becomes necessary.
 15. **French and English (802).** Does the layout turn to left to right?
 16. **Support messages (803).** The form sends text, a picture and an email address, and there is no server. Where do they go?
 17. **Signing in when a backup already exists (804).** From More, with other data on the phone: which copy wins?
-18. **Surah names (303).** Figma has drawn names for 33 surahs of 114. Where do the other 81 come from?
 
 Already known: the screen that announces a new version is not designed, and saving progress to an account without a server is undecided.
