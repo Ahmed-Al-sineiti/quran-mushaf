@@ -228,6 +228,8 @@
     <string name="difference_previous">الفرق السابق</string>
     <string name="word_differs">كلمة مختلفة</string>
     <string name="step_of">%1$s من %2$s في الصفحة</string>
+    <string name="card_bigger">كبّر البطاقة</string>
+    <string name="card_smaller">صغّر البطاقة</string>
     <string name="difference_next">الفرق التالي</string>
     <string name="ayah_compare_later">فروق هذه الآية تظهر هنا عندما يُضاف جدول القراءات.</string>
     <string name="ayah_same">كلمات هذه الآية واحدة في الروايتين.</string>

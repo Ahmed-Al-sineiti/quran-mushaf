@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -69,6 +70,18 @@ class PageMarks(
 private class WordBox(val word: Word, val area: Rect, val body: Rect, val end: Rect?, val ink: Ink? = null, val endInk: Ink? = null)
 private class PageLayout(val words: List<WordBox>, val titles: List<Pair<Int, Rect>>, val basmalahs: List<Rect>, val line: Float, val ink: PlacedInk? = null)
 
+/** Where the lines and the words of a page stand in its view, for a screen that moves the page. */
+class PagePlaces private constructor(private val words: List<Pair<Word, Rect>>, val top: Float, val bottom: Float) {
+    fun of(word: (Word) -> Boolean): Rect? = words.find { word(it.first) }?.second
+
+    internal companion object {
+        internal fun of(words: List<Pair<Word, Rect>>, others: List<Rect>): PagePlaces {
+            val all = words.map { it.second } + others
+            return PagePlaces(words, all.minOf { it.top }, all.maxOf { it.bottom })
+        }
+    }
+}
+
 /** Where the drawing stands on the screen: its lines are moved apart to fill the height, and never stretched. */
 private class PlacedInk(val page: PageInk, val scale: Float, val left: Float, private val middles: List<Float>) {
     fun top(line: Int): Float = middles[line] - page.line(line) * scale
@@ -91,7 +104,7 @@ private fun DrawScope.draw(placed: PlacedInk, ink: Ink, color: Color) = withTran
  * pages have their shapes. On the others each word of the real text is a bar as long as the word.
  */
 @Composable
-fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, onAyah: (Ayah) -> Unit = {}, onWord: ((Word) -> Unit)? = null, onAnyWord: ((Word) -> Unit)? = null) {
+fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, onAyah: (Ayah) -> Unit = {}, onWord: ((Word) -> Unit)? = null, onAnyWord: ((Word) -> Unit)? = null, onPlaced: ((PagePlaces) -> Unit)? = null) {
     val c = colors
     val measurer = rememberTextMeasurer(cacheSize = 32)
     val nameStyle = type.surahName
@@ -113,6 +126,10 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
                 PageDrawing.Missing -> with(density) { arrange(page, width, height, 38.dp.toPx(), 44.dp.toPx(), 1.dp.toPx()) }
             }
         } ?: return@BoxWithConstraints
+        if (onPlaced != null) {
+            val places = remember(layout) { PagePlaces.of(layout.words.map { it.word to it.area }, layout.titles.map { it.second } + layout.basmalahs) }
+            SideEffect { onPlaced(places) }
+        }
         val tap by rememberUpdatedState { at: Offset ->
             val hit = layout.words.filter { at.y in it.area.top..it.area.bottom }.minByOrNull { maxOf(it.area.left - at.x, at.x - it.area.right, 0f) }
             if (hit != null) if (onAnyWord != null) onAnyWord(hit.word) else if (onWord != null && marks.differs(hit.word)) onWord(hit.word) else onAyah(hit.word.ayah)

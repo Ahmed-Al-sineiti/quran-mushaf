@@ -17,7 +17,7 @@ The 119 frames are 21 screens, 23 bottom sheets, one search layer and two views 
 | A4 | Index | 4 | 7, 8, 26, 27 | Tabs: surahs, juz, bookmarks; no bookmarks yet |
 | A5 | Search results | 1 | none | |
 | A6 | **Qiraat** (tab) | 1 | 19, 20, 21 | |
-| A7 | Page comparison | 3 | 21, 22, 23 | Tabs: different words, different pronunciation, on the page |
+| A7 | Page comparison | 3 | 21, 22, 23 | Tabs: different words, different pronunciation, on the page, where a card with the words lies over the page and can be made small |
 | A8 | Ayah comparison | 2 | 15, 16, 21 | Difference in pronunciation or in the word |
 | A9 | **Hifz** (tab) | 11 | 37, 38, 42 to 44, 46, 50 to 54 | No plan; one, two, three plans; day done; days missed; another week; day expanded |
 | A10 | Surah or juz picker | 3 | 37, 38, 40, 42 | For hifz or for revision |

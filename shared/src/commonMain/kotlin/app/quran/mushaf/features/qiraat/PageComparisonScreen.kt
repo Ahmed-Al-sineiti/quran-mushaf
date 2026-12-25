@@ -6,25 +6,28 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,14 +47,12 @@ import app.quran.mushaf.data.wordOf
 import app.quran.mushaf.design.AppHeader
 import app.quran.mushaf.design.CardSection
 import app.quran.mushaf.design.Divider
-import app.quran.mushaf.design.Dot
 import app.quran.mushaf.design.IconButton
 import app.quran.mushaf.design.IconButtonStyle
 import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.MaxWidth
 import app.quran.mushaf.design.PillShape
 import app.quran.mushaf.design.QuranText
-import app.quran.mushaf.design.Radius
 import app.quran.mushaf.design.RiwayatSheet
 import app.quran.mushaf.design.Screen
 import app.quran.mushaf.design.SelectField
@@ -60,7 +61,6 @@ import app.quran.mushaf.design.Space
 import app.quran.mushaf.design.Tabs
 import app.quran.mushaf.design.TextPlaceholder
 import app.quran.mushaf.design.arabic
-import app.quran.mushaf.design.bottomInset
 import app.quran.mushaf.design.card
 import app.quran.mushaf.design.colors
 import app.quran.mushaf.design.count
@@ -72,7 +72,7 @@ import app.quran.mushaf.design.str
 import app.quran.mushaf.design.topInset
 import app.quran.mushaf.design.type
 import app.quran.mushaf.mushaf.PageMarks
-import app.quran.mushaf.mushaf.PageView
+import app.quran.mushaf.mushaf.PagePlaces
 import app.quran.mushaf.resources.Res
 import app.quran.mushaf.resources.ayah_in_count
 import app.quran.mushaf.resources.ayah_number
@@ -86,10 +86,6 @@ import app.quran.mushaf.resources.compare_swap
 import app.quran.mushaf.resources.compare_words
 import app.quran.mushaf.resources.comparison
 import app.quran.mushaf.resources.count_words
-import app.quran.mushaf.resources.difference_next
-import app.quran.mushaf.resources.difference_previous
-import app.quran.mushaf.resources.icon_alt_arrow_left_linear
-import app.quran.mushaf.resources.icon_alt_arrow_right_linear
 import app.quran.mushaf.resources.icon_play_bold
 import app.quran.mushaf.resources.icon_transfer_horizontal_linear
 import app.quran.mushaf.resources.listen_to
@@ -97,9 +93,8 @@ import app.quran.mushaf.resources.name_page_comma
 import app.quran.mushaf.resources.on_page
 import app.quran.mushaf.resources.sound_differs
 import app.quran.mushaf.resources.sound_later
-import app.quran.mushaf.resources.step_of
-import app.quran.mushaf.resources.word_differs
 import app.quran.mushaf.resources.words_differ
+import kotlinx.coroutines.launch
 
 /** A7 */
 @Composable
@@ -108,6 +103,11 @@ fun PageComparisonScreen(number: Int, firstBase: Riwayah, firstOther: Riwayah, t
     var other by rememberSaveable { mutableStateOf(firstOther) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var step by rememberSaveable { mutableIntStateOf(0) }
+    val fold = rememberCardFold()
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    var places by remember { mutableStateOf<PagePlaces?>(null) }
     val overlays = overlays
     val page = remember(text, number) { text?.page(number) }
     val all = remember(page) { page?.let(::differences).orEmpty() }
@@ -135,11 +135,18 @@ fun PageComparisonScreen(number: Int, firstBase: Riwayah, firstOther: Riwayah, t
         Column(Modifier.fillMaxSize().background(colors.background).topInset(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.padding(horizontal = Space.s16)) { header() }
             Column(Modifier.widthIn(max = MaxWidth).padding(start = Space.s16, end = Space.s16, top = Space.s12)) { top() }
-            if (page != null) {
-                val marks = PageMarks(differs = { word -> found.any { it.inWriting && it.isWord(word) } }, sounds = { word -> found.any { !it.inWriting && it.isWord(word) } }, lit = { current?.isWord(it) == true })
-                PageView(page, marks, Modifier.weight(1f).widthIn(max = MaxWidth).fillMaxWidth().padding(horizontal = Space.s12, vertical = Space.s8), onAnyWord = { word -> steps.indexOfFirst { it.isWord(word) }.let { if (it >= 0) step = it } })
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                val inset = WindowInsets.safeDrawing.getBottom(density).toFloat()
+                val covered = { if (current != null) fold.covered else inset }
+                if (page != null) {
+                    val marks = PageMarks(differs = { word -> found.any { it.inWriting && it.isWord(word) } }, sounds = { word -> found.any { !it.inWriting && it.isWord(word) } }, lit = { current?.isWord(it) == true })
+                    ComparisonPage(page, marks, scroll, places, { places = it }, covered) { word -> steps.indexOfFirst { it.isWord(word) }.let { if (it >= 0) step = it } }
+                }
+                if (current != null) StepCard(current, step.coerceAtMost(steps.lastIndex), steps.size, base, other, text, fold, Modifier.align(Alignment.BottomCenter)) {
+                    step = it
+                    scope.launch { scroll.show(steps[it]::isWord, places, fold.covered, density) }
+                }
             }
-            if (current != null) StepPanel(current, step.coerceAtMost(steps.lastIndex), steps.size, base, other, text) { step = it }
         }
     }
 }
@@ -223,42 +230,5 @@ private fun SoundWord(difference: Difference, riwayah: Riwayah, text: MushafText
     val word = if (riwayah == Riwayah.Hafs) text?.verse(difference.ayah)?.text?.wordOf(difference) else null
     Box(Modifier.heightIn(min = 46.dp), Alignment.CenterStart) {
         if (word != null) QuranText(word, 25.sp, color, maxLines = 1) else Box(Modifier.size(72.dp, Space.s14).background(color, PillShape))
-    }
-}
-
-@Composable
-private fun StepPanel(difference: Difference, step: Int, count: Int, base: Riwayah, other: Riwayah, text: MushafText?, onStep: (Int) -> Unit) {
-    Column(Modifier.widthIn(max = MaxWidth).fillMaxWidth().card(RoundedCornerShape(topStart = Radius.r32, topEnd = Radius.r32), colors.surfaceSheet, floating = true).bottomInset().padding(start = Space.s16, end = Space.s16, top = Space.s14, bottom = Space.s24)) {
-        Row(Modifier.fillMaxWidth().padding(bottom = Space.s12), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            IconButton(Res.drawable.icon_alt_arrow_right_linear, str(Res.string.difference_previous), { onStep((step - 1).mod(count)) }, style = IconButtonStyle.Secondary, size = Size.s44)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.CenterVertically) {
-                    Dot(9.dp, if (difference.inWriting) colors.actionQiraah else colors.textPronunciation)
-                    Label(if (difference.inWriting) str(Res.string.word_differs) else str(Res.string.sound_differs), type.titleM)
-                }
-                Label(str(Res.string.step_of, (step + 1).arabic(), count.arabic()), type.captionM, colors.textSecondary)
-            }
-            IconButton(Res.drawable.icon_alt_arrow_left_linear, str(Res.string.difference_next), { onStep((step + 1).mod(count)) }, style = IconButtonStyle.Secondary, size = Size.s44)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.s10)) {
-            WordPanel(difference, base, text, Modifier.weight(1f), colors.surfaceHero, colors.textOnHero, IconButtonStyle.White)
-            WordPanel(difference, other, text, Modifier.weight(1f), colors.actionHighlightSolid, colors.textOnGold, IconButtonStyle.Ink)
-        }
-    }
-}
-
-@Composable
-private fun WordPanel(difference: Difference, riwayah: Riwayah, text: MushafText?, modifier: Modifier, fill: Color, color: Color, button: IconButtonStyle) = Column(
-    modifier.background(fill, RoundedCornerShape(Radius.r20)).padding(horizontal = Space.s14, vertical = Space.s10), horizontalAlignment = Alignment.CenterHorizontally,
-) {
-    val overlays = overlays
-    val later = str(Res.string.sound_later)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Label(riwayah.short, type.titleXs, color, Modifier.weight(1f))
-        IconButton(Res.drawable.icon_play_bold, str(Res.string.listen_to, riwayah.fullName), { overlays.say(later) }, style = button, size = 36.dp, iconSize = 18.dp)
-    }
-    Box(Modifier.heightIn(min = 58.dp), Alignment.Center) {
-        val word = if (riwayah == Riwayah.Hafs) text?.verse(difference.ayah)?.text?.wordOf(difference) else null
-        if (word != null) QuranText(word, 28.sp, color) else Label(difference.reading(riwayah).name, type.titleM, color, align = TextAlign.Center, maxLines = 2)
     }
 }
