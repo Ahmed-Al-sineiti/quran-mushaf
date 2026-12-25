@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import app.quran.mushaf.data.Ayah
 import app.quran.mushaf.data.MushafPage
 import app.quran.mushaf.data.MushafText
+import app.quran.mushaf.data.Opening
 import app.quran.mushaf.data.PageLine
 import app.quran.mushaf.data.Plan
 import app.quran.mushaf.data.Portion
@@ -49,6 +50,7 @@ import app.quran.mushaf.design.Button
 import app.quran.mushaf.design.ButtonSize
 import app.quran.mushaf.design.ButtonStyle
 import app.quran.mushaf.design.Chevron
+import app.quran.mushaf.design.CutAyah
 import app.quran.mushaf.design.Divider
 import app.quran.mushaf.design.Icon
 import app.quran.mushaf.design.IconButton
@@ -56,7 +58,6 @@ import app.quran.mushaf.design.IconButtonStyle
 import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.MaxWidth
 import app.quran.mushaf.design.PillShape
-import app.quran.mushaf.design.QuranText
 import app.quran.mushaf.design.Radius
 import app.quran.mushaf.design.Sheet
 import app.quran.mushaf.design.Size
@@ -255,7 +256,8 @@ private fun StartAyahSheet(page: MushafPage?, plan: Plan, text: MushafText?, onC
     ayat.forEachIndexed { i, ayah ->
         Row(Modifier.fillMaxWidth().press { onChoose(ayah) }.heightIn(min = Size.s72), Arrangement.spacedBy(Space.s14), Alignment.CenterVertically) {
             Label(ayah.number.arabic(), type.titleM, colors.textSecondary, Modifier.width(34.dp))
-            QuranText(text?.verse(ayah)?.opening(6).orEmpty(), 20.sp, modifier = Modifier.weight(1f), maxLines = 1)
+            val opening = text?.verse(ayah)?.opening(6) ?: Opening.None
+            CutAyah(opening.text, false, opening.goesOn, Modifier.weight(1f))
             Chevron()
         }
         if (i < ayat.lastIndex) Divider()

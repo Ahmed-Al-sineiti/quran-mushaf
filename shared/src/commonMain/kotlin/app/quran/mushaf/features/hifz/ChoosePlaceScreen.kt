@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import app.quran.mushaf.data.Ayah
 import app.quran.mushaf.data.Juzs
 import app.quran.mushaf.data.MushafText
+import app.quran.mushaf.data.Opening
 import app.quran.mushaf.data.Surahs
 import app.quran.mushaf.data.letters
 import app.quran.mushaf.data.surah
@@ -47,10 +48,10 @@ fun ChoosePlaceScreen(revision: Boolean, text: MushafText?, onBack: () -> Unit, 
     else if (revision) str(Res.string.which_juz_revise) else str(Res.string.which_juz)
     val wanted = letters(query.trim())
     val number = query.trim().map { if (it in '٠'..'٩') '0' + (it - '٠') else it }.joinToString("").toIntOrNull()
-    val openings = remember(text) { Juzs.map { text?.verse(Ayah(it.surah, it.ayah))?.opening(5).orEmpty() } }
+    val openings = remember(text) { Juzs.map { text?.verse(Ayah(it.surah, it.ayah))?.opening(5) ?: Opening.None } }
     val surahs = if (wanted.isEmpty()) Surahs else Surahs.filter { it.number == number || wanted in letters(it.name) }
     // Memorising usually begins from the last juz.
-    val juzs = Juzs.reversed().filter { wanted.isEmpty() || it.number == number || wanted in letters(openings[it.number - 1]) }
+    val juzs = Juzs.reversed().filter { wanted.isEmpty() || it.number == number || wanted in letters(openings[it.number - 1].text) }
     ListScreen({ AppHeader(title, onBack = onBack) }) {
         item {
             SearchField(query, { query = it }, if (tab == 0) str(Res.string.search_surah) else str(Res.string.search_juz))

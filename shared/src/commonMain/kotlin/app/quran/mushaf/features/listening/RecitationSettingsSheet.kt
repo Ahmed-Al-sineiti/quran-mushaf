@@ -169,7 +169,7 @@ private fun RangeWheels(recitation: Recitation, surah: Int, text: MushafText?) {
     val all = surah(surah).ayat
     val ayat = remember(surah) { (1..all).map { it.arabic() } }
     val rounds = remember { (1..20).map { it.arabic() } }
-    fun words(number: Int) = text?.verse(Ayah(surah, number.coerceIn(1, all)))?.opening(2).orEmpty().removeSuffix(" …")
+    fun words(number: Int) = text?.verse(Ayah(surah, number.coerceIn(1, all)))?.opening(2)?.text.orEmpty()
     Row(Modifier.fillMaxWidth().padding(top = Space.s8)) {
         Turn(str(Res.string.range_from), ayat, recitation.from, words(recitation.from), Modifier.weight(1f)) { recitation.from = it; if (recitation.to < it) recitation.to = it }
         Turn(str(Res.string.range_to), ayat, recitation.to, words(recitation.to), Modifier.weight(1f)) { recitation.to = maxOf(it, recitation.from) }

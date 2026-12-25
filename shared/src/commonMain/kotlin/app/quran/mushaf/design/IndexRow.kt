@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.quran.mushaf.data.Ayah
 import app.quran.mushaf.data.Juz
+import app.quran.mushaf.data.Opening
 import app.quran.mushaf.data.Surah
 import app.quran.mushaf.resources.Res
 import app.quran.mushaf.resources.index_rosette
@@ -48,5 +49,5 @@ fun SurahRow(surah: Surah, arrow: Boolean = false, onClick: () -> Unit) =
 
 /** [opening] is the first words of the juz. */
 @Composable
-fun JuzRow(juz: Juz, opening: String, arrow: Boolean = false, onClick: () -> Unit) =
-    IndexRow(juz.number, juz.page, Ayah(juz.surah, juz.ayah).place(), arrow, onClick) { QuranText(opening, maxLines = 1) }
+fun JuzRow(juz: Juz, opening: Opening, arrow: Boolean = false, onClick: () -> Unit) =
+    IndexRow(juz.number, juz.page, Ayah(juz.surah, juz.ayah).place(), arrow, onClick) { CutAyah(opening.text, false, opening.goesOn) }

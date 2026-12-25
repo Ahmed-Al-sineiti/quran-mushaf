@@ -244,7 +244,7 @@ private fun OpenDay(mark: DayMark, name: String, content: @Composable ColumnScop
     Row(Modifier.padding(top = Space.s8, bottom = Space.s12), Arrangement.spacedBy(Space.s16)) {
         Mark(mark)
         Column(Modifier.weight(1f)) {
-            Label(name, type.titleM, modifier = Modifier.padding(bottom = Space.s10).semantics { heading() })
+            Label(name, type.titleM, modifier = Modifier.padding(bottom = if (mark == DayMark.Today) Space.s12 else Space.s10).semantics { heading() })
             Column(verticalArrangement = Arrangement.spacedBy(Space.s10), content = content)
         }
     }

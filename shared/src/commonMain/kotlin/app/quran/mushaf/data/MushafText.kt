@@ -119,10 +119,15 @@ class Verse(val ayah: Ayah, val page: Int, val text: String) {
 
     val wordCount: Int get() = text.count { it == ' ' } + 1
 
-    fun opening(words: Int): String {
+    fun opening(words: Int): Opening {
         val all = text.split(' ').filter { it != QUARTER_SIGN }
-        return if (all.size <= words) all.joinToString(" ") else all.take(words).joinToString(" ") + " …"
+        return Opening(all.take(words).joinToString(" "), all.size > words)
     }
+}
+
+/** The first words of an ayah, as the source writes them, and whether the ayah goes on after them. */
+class Opening(val text: String, val goesOn: Boolean) {
+    companion object { val None = Opening("", false) }
 }
 
 /** Stands before the first word of a quarter of a hizb. */

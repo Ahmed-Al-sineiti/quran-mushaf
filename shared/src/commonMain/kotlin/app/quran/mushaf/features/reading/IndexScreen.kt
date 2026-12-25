@@ -27,6 +27,7 @@ import app.quran.mushaf.data.Ayah
 import app.quran.mushaf.data.Bookmark
 import app.quran.mushaf.data.Juzs
 import app.quran.mushaf.data.MushafText
+import app.quran.mushaf.data.Opening
 import app.quran.mushaf.data.PageLine
 import app.quran.mushaf.data.Surahs
 import app.quran.mushaf.data.UserData
@@ -35,13 +36,13 @@ import app.quran.mushaf.data.surahAt
 import app.quran.mushaf.design.AppHeader
 import app.quran.mushaf.design.Button
 import app.quran.mushaf.design.CardShape
+import app.quran.mushaf.design.CutAyah
 import app.quran.mushaf.design.Divider
 import app.quran.mushaf.design.IconButton
 import app.quran.mushaf.design.IconButtonStyle
 import app.quran.mushaf.design.JuzRow
 import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.ListScreen
-import app.quran.mushaf.design.QuranText
 import app.quran.mushaf.design.SearchButton
 import app.quran.mushaf.design.Size
 import app.quran.mushaf.design.Space
@@ -90,7 +91,7 @@ fun IndexScreen(firstTab: Int, user: UserData, text: MushafText?, onBack: () -> 
                 item { Continue(user, text, onOpen) }
                 items(Surahs, key = { it.number }) { SurahRow(it) { onOpen(it.page, null) } }
             }
-            1 -> items(Juzs, key = { "juz${it.number}" }) { juz -> JuzRow(juz, text?.verse(Ayah(juz.surah, juz.ayah))?.opening(4).orEmpty()) { onOpen(juz.page, null) } }
+            1 -> items(Juzs, key = { "juz${it.number}" }) { juz -> JuzRow(juz, text?.verse(Ayah(juz.surah, juz.ayah))?.opening(4) ?: Opening.None) { onOpen(juz.page, null) } }
             else -> bookmarks(user, text, onBack, onOpen)
         }
     }
@@ -135,7 +136,8 @@ private fun BookmarkRow(mark: Bookmark, text: MushafText?, onRemove: () -> Unit,
                 if (ayah != null) Label(ayah.number.arabic(), type.captionS, colors.textOnGold)
             }
             Column(Modifier.weight(1f)) {
-                QuranText(first?.let { text?.verse(it)?.opening(5) }.orEmpty(), maxLines = 1)
+                val opening = first?.let { text?.verse(it)?.opening(5) } ?: Opening.None
+                CutAyah(opening.text, false, opening.goesOn)
                 Label(if (ayah != null) str(Res.string.ayah_page, ayah.number.arabic(), mark.page.arabic()) else str(Res.string.whole_page, mark.page.arabic()), type.mushafXs, colors.textSecondary)
             }
         }

@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -50,6 +52,8 @@ fun QuranText(
     markFill: Color = colors.actionHighlight,
     markText: Color = colors.textOnHighlight,
     markPadding: Dp = 5.dp,
+    overflow: TextOverflow = TextOverflow.Ellipsis,
+    onLayout: (TextLayoutResult) -> Unit = {},
 ) {
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val ranges = remember(text, marked) { if (marked.isEmpty()) emptyList() else wordRanges(text).filterIndexed { i, _ -> i in marked } }
@@ -62,10 +66,41 @@ fun QuranText(
     },
     if (ranges.isEmpty()) modifier else modifier.drawBehind { layout?.let { highlight(it, ranges, markFill, markPadding.toPx(), size.toPx() * 1.5f) } },
     TextStyle(color, size, fontFamily = FontFamily(Font(Res.font.quran_hafs)), lineHeight = size * 1.95f, textAlign = align),
-    onTextLayout = { layout = it },
-    overflow = TextOverflow.Ellipsis,
+    onTextLayout = { layout = it; onLayout(it) },
+    overflow = overflow,
     maxLines = maxLines,
     )
+}
+
+/**
+ * Words of an ayah in one line, with dots where the ayah goes on before or after them. The dots are drawn beside the
+ * words and never written into them, so they are not read aloud or copied. A line that is too long ends at a whole word.
+ */
+@Composable
+fun CutAyah(text: String, before: Boolean, after: Boolean, modifier: Modifier = Modifier, size: TextUnit = 20.sp, marked: Set<Int> = emptySet()) {
+    val line = remember { arrayOfNulls<TextLayoutResult>(1) }
+    val dots = @Composable { Label("…", type.bodyL.copy(fontSize = size, lineHeight = size * 1.95f), modifier = Modifier.clearAndSetSemantics {}) }
+    Layout({
+        QuranText(text, size, maxLines = 1, marked = marked, overflow = TextOverflow.Clip, onLayout = { line[0] = it })
+        dots()
+        dots()
+    }, modifier) { (words, first, last), constraints ->
+        val gap = Space.s5.roundToPx()
+        val free = Constraints()
+        val start = if (before) first.measure(free) else null
+        val room = constraints.maxWidth - if (start != null) start.width + gap else 0
+        val end = if (after || words.maxIntrinsicWidth(constraints.maxHeight) > room) last.measure(free) else null
+        val shown = words.measure(Constraints(maxWidth = (room - if (end != null) end.width + gap else 0).coerceAtLeast(0)))
+        // A line that was cut keeps its full width, so the dots go to the end of its last word.
+        val empty = line[0]?.let { if (it.lineCount > 0) it.getLineLeft(0).toInt() else 0 }?.coerceIn(0, shown.width) ?: 0
+        val width = (constraints.maxWidth - room + shown.width - empty + if (end != null) end.width + gap else 0).coerceIn(constraints.minWidth, constraints.maxWidth)
+        layout(width, maxOf(shown.height, constraints.minHeight)) {
+            val right = width - if (start != null) start.width + gap else 0
+            start?.place(width - start.width, 0)
+            shown.place(right - shown.width, 0)
+            end?.place(right - shown.width + empty - gap - end.width, 0)
+        }
+    }
 }
 
 private fun wordRanges(text: String): List<IntRange> {

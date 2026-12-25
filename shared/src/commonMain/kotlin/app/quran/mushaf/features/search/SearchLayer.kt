@@ -39,11 +39,11 @@ import app.quran.mushaf.data.UserData
 import app.quran.mushaf.data.surah
 import app.quran.mushaf.data.surahAt
 import app.quran.mushaf.design.CardShape
+import app.quran.mushaf.design.CutAyah
 import app.quran.mushaf.design.Divider
 import app.quran.mushaf.design.IconButton
 import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.MaxWidth
-import app.quran.mushaf.design.QuranText
 import app.quran.mushaf.design.SearchField
 import app.quran.mushaf.design.Size
 import app.quran.mushaf.design.Space
@@ -210,10 +210,8 @@ private fun Line(title: @Composable () -> Unit, note: String, noteStyle: TextSty
 private fun HitRow(hit: Hit, onClick: () -> Unit) {
     val from = (hit.first - 3).coerceAtLeast(0)
     val to = (hit.last + 3).coerceAtMost(hit.words.lastIndex)
-    val lead = if (from > 0) 1 else 0
-    val text = (if (from > 0) "… " else "") + hit.words.subList(from, to + 1).joinToString(" ") + if (to < hit.words.lastIndex) " …" else ""
     Column(Modifier.fillMaxWidth().press(onClick = onClick).heightIn(min = 72.dp), Arrangement.Center) {
-        QuranText(text, maxLines = 1, marked = (hit.first - from + lead..hit.last - from + lead).toSet())
+        CutAyah(hit.words.subList(from, to + 1).joinToString(" "), from > 0, to < hit.words.lastIndex, marked = (hit.first - from..hit.last - from).toSet())
         Label(str(Res.string.place_page, surah(hit.verse.ayah.surah).name, hit.verse.ayah.number.arabic(), hit.verse.page.arabic()), type.mushafXs, colors.textSecondary)
     }
     Divider()
