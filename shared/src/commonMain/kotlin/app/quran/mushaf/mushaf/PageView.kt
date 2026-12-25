@@ -6,20 +6,27 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size as GeometrySize
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
@@ -29,14 +36,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.quran.mushaf.data.Ayah
 import app.quran.mushaf.data.MushafPage
 import app.quran.mushaf.data.PageLine
 import app.quran.mushaf.data.QUARTER_SIGN
 import app.quran.mushaf.data.Word
-import app.quran.mushaf.data.letters
 import app.quran.mushaf.data.surah
 import app.quran.mushaf.design.DarkColors
 import app.quran.mushaf.design.arabic
@@ -50,9 +57,16 @@ import app.quran.mushaf.resources.ayah_marker
 import app.quran.mushaf.resources.ayah_sign
 import app.quran.mushaf.resources.page_number
 import app.quran.mushaf.resources.ribbon_ayah
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 
-/** What is shown on the words of a page. The same marks will be given to the real Hafs page. */
+/** What is shown on the words of a page. */
 @Immutable
 class PageMarks(
     val selected: Ayah? = null,
@@ -67,11 +81,14 @@ class PageMarks(
     val hidden: (Word) -> Boolean = { false },
     /** Words whose marks change while the page is open. They are drawn by themselves, and the rest is kept as a picture and not drawn again. */
     val apart: Set<Word>? = null,
-)
+) {
+    /** Drawn in the colour of the text while no ayah is chosen or recited. */
+    fun plain(word: Word): Boolean = !differs(word) && !sounds(word) && !lit(word) && !hidden(word)
+}
 
 /** [area] is where a touch counts, [body] the word itself and [end] the sign that ends its ayah. */
-private class WordBox(val word: Word, val area: Rect, val body: Rect, val end: Rect?, val ink: Ink? = null, val endInk: Ink? = null)
-private class PageLayout(val words: List<WordBox>, val titles: List<Pair<Int, Rect>>, val basmalahs: List<Rect>, val line: Float, val ink: PlacedInk? = null)
+private class WordBox(val word: Word, val ink: Ink, val area: Rect, val body: Rect, val end: Rect?, val number: Ink?)
+private class PageLayout(val words: List<WordBox>, val titles: List<Pair<Int, Rect>>, val line: Float, val ink: PlacedInk)
 
 /** Where the lines and the words of a page stand in its view, for a screen that moves the page. */
 class PagePlaces private constructor(private val words: List<Pair<Word, Rect>>, val top: Float, val bottom: Float) {
@@ -97,48 +114,89 @@ private class PlacedInk(val page: PageInk, val scale: Float, val left: Float, pr
     }
 }
 
+/** The number of an ayah, in the middle of its sign. */
+private fun DrawScope.drawNumber(placed: PlacedInk, box: WordBox, color: Color) {
+    val end = box.end ?: return
+    val number = box.number ?: return
+    val place = placed.place(number)
+    translate(end.center.x - place.center.x, end.center.y + end.height * NUMBER_LOWER - place.center.y) { draw(placed, number, color) }
+}
+
 private fun DrawScope.draw(placed: PlacedInk, ink: Ink, color: Color) = withTransform({
     translate(placed.left, placed.top(ink.line))
     scale(placed.scale, placed.scale, Offset.Zero)
 }) { ink.paths.forEach { drawPath(it, color) } }
 
 /**
- * The page of the mushaf, drawn as one surface with the shapes of quran-engine. While ticket 301 tries it, only a few
- * pages have their shapes. On the others each word of the real text is a bar as long as the word.
+ * The words that have the colour of the text, as one picture without a colour. A page has more than a hundred shapes, and
+ * drawing them for the first time while the page is moving is seen as a pause. This is done before, off the main thread.
  */
+private suspend fun picture(layout: PageLayout, marks: PageMarks, width: Int, height: Int, density: Density): ImageBitmap = withContext(Dispatchers.Default) { Sheet.use(width, height) { image ->
+    CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(image), GeometrySize(width.toFloat(), height.toFloat())) {
+        drawRect(Color.Black, blendMode = BlendMode.Clear)
+        layout.ink.page.run { basmalahs + signs }.forEach { draw(layout.ink, it, Color.Black) }
+        layout.words.forEach { box ->
+            ensureActive()
+            if (marks.plain(box.word)) draw(layout.ink, box.ink, Color.Black)
+            if (box.word.ayah !in marks.bookmarked) drawNumber(layout.ink, box, Color.Black)
+        }
+    }
+    image.toGraphics()
+} }
+
+/** One sheet to draw every page on, because each new one would be megabytes that wait to be given back. */
+private object Sheet {
+    private val free = Mutex()
+    private var image: ImageBitmap? = null
+
+    suspend fun use(width: Int, height: Int, draw: CoroutineScope.(ImageBitmap) -> ImageBitmap): ImageBitmap = free.withLock {
+        val sheet = image?.takeIf { it.width == width && it.height == height } ?: ImageBitmap(width, height).also { image?.release(); image = it }
+        coroutineScope { draw(sheet) }
+    }
+}
+
+/** The page of the mushaf, drawn as one surface with the shapes of quran-engine. [turned] is for a page that is turned with the finger. */
 @Composable
-fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, onAyah: (Ayah) -> Unit = {}, onWord: ((Word) -> Unit)? = null, onAnyWord: ((Word) -> Unit)? = null, onPlaced: ((PagePlaces) -> Unit)? = null) {
+fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, turned: Boolean = false, onAyah: (Ayah) -> Unit = {}, onWord: ((Word) -> Unit)? = null, onAnyWord: ((Word) -> Unit)? = null, onPlaced: ((PagePlaces) -> Unit)? = null) {
     val c = colors
     val measurer = rememberTextMeasurer(cacheSize = 32)
     val nameStyle = type.surahName
     val band = remember { SurahBand() }
-    val numberStyle = type.captionS.copy(color = c.textSecondary)
     val ribbon = painterResource(Res.drawable.ribbon_ayah)
     val sign = painterResource(Res.drawable.ayah_sign)
     val marker = painterResource(Res.drawable.ayah_marker)
     val description = str(Res.string.page_number, page.number.arabic())
-    val drawing by pageDrawing(page.number)
+    val ink by pageInk(page.number)
     BoxWithConstraints(modifier.semantics { contentDescription = description }) {
         val density = LocalDensity.current
         val width = constraints.maxWidth.toFloat()
         val height = constraints.maxHeight.toFloat()
-        val layout = remember(page, width, height, drawing) {
-            when (val it = drawing) {
-                null -> null
-                is PageDrawing.Ready -> with(density) { arrange(page, it.ink, width, height, 6.dp.toPx(), 1.dp.toPx()) }
-                PageDrawing.Missing -> with(density) { arrange(page, width, height, 38.dp.toPx(), 44.dp.toPx(), 1.dp.toPx()) }
-            }
+        val layout = remember(page, width, height, ink) {
+            ink?.let { with(density) { arrange(page, it, width, height, 6.dp.toPx(), 1.dp.toPx()) } }
         } ?: return@BoxWithConstraints
         if (onPlaced != null) {
-            val places = remember(layout) { PagePlaces.of(layout.words.map { it.word to it.area }, layout.titles.map { it.second } + layout.basmalahs) }
+            val places = remember(layout) { PagePlaces.of(layout.words.map { it.word to it.area }, layout.titles.map { it.second }) }
             SideEffect { onPlaced(places) }
         }
         val tap by rememberUpdatedState { at: Offset ->
             val hit = layout.words.filter { at.y in it.area.top..it.area.bottom }.minByOrNull { maxOf(it.area.left - at.x, at.x - it.area.right, 0f) }
             if (hit != null) if (onAnyWord != null) onAnyWord(hit.word) else if (onWord != null && marks.differs(hit.word)) onWord(hit.word) else onAyah(hit.word.ayah)
         }
+        var picture by remember(layout, marks.bookmarked, marks.differs) { mutableStateOf<ImageBitmap?>(null) }
+        var opened by remember(ink) { mutableStateOf(false) }
+        val resting = turned && marks.selected == null && marks.playing == null
+        if (resting) LaunchedEffect(layout, marks.bookmarked, marks.differs) {
+            if (picture == null) picture = picture(layout, marks, constraints.maxWidth, constraints.maxHeight, density)
+            opened = true
+        }
+        DisposableEffect(picture) {
+            val shown = picture
+            onDispose { shown?.release() }
+        }
+        // A page appears with its picture. Drawing its shapes while the picture is being made would be the same work twice.
+        if (resting && !opened) return@BoxWithConstraints
+        val ready = picture.takeIf { resting }
         val drawWords: DrawScope.(List<WordBox>) -> Unit = { boxes ->
-            val bar = layout.line * 0.3f
             boxes.forEach { box ->
                 val ayah = box.word.ayah
                 val chosen = ayah == marks.selected
@@ -147,37 +205,22 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
                 if (marks.hidden(box.word)) {
                     val tall = layout.line * 0.63f
                     drawRoundRect(c.surfaceMuted, Offset(box.body.left + 2.dp.toPx(), box.area.center.y - tall / 2), GeometrySize((box.body.width - 4.dp.toPx()).coerceAtLeast(tall / 2), tall), CornerRadius(8.dp.toPx()))
-                } else {
+                } else if (ready == null || !marks.plain(box.word)) {
                     val color = when {
                         lit || chosen || ayah == marks.playing -> c.textOnHighlight
-                        marks.playing != null -> if (box.ink != null) c.textDimmed else c.textDimmed.copy(alpha = 0.3f)
+                        marks.playing != null -> c.textDimmed
                         marks.differs(box.word) -> c.textQiraah
                         marks.sounds(box.word) -> c.textPronunciation
-                        box.ink != null -> c.textPrimary
-                        else -> c.textDimmed.copy(alpha = 0.42f)
+                        else -> c.textPrimary
                     }
-                    if (box.ink != null && layout.ink != null) {
-                        draw(layout.ink, box.ink, color)
-                    } else {
-                        val gap = layout.line * 0.08f
-                        drawRoundRect(color, Offset(box.body.left + gap, box.area.center.y - bar / 2), GeometrySize((box.body.width - 2 * gap).coerceAtLeast(bar), bar), CornerRadius(bar / 2))
-                    }
+                    draw(layout.ink, box.ink, color)
                 }
                 box.end?.let { end ->
-                    val center = end.center
                     val marked = ayah in marks.bookmarked
-                    val radius = layout.line * 0.3f
-                    if (box.endInk != null && layout.ink != null) {
-                        val color = if (marked) c.textOnGold else if (chosen || ayah == marks.playing) c.textOnHighlight else if (marks.playing != null) c.textDimmed else c.textPrimary
-                        translate(end.left, end.top) { with(if (marked) marker else sign) { draw(end.size, colorFilter = if (marked) null else ColorFilter.tint(color)) } }
-                        val number = layout.ink.place(box.endInk)
-                        translate(center.x - number.center.x, center.y + end.height * NUMBER_LOWER - number.center.y) { draw(layout.ink, box.endInk, color) }
-                    } else {
-                    if (marked) drawCircle(c.actionGold, radius, center) else drawCircle(c.borderStrong, radius, center, style = Stroke(1.dp.toPx()))
-                    val text = measurer.measure(ayah.number.arabic(), numberStyle.copy(fontSize = 10.sp, lineHeight = 14.sp, color = if (marked) c.textOnGold else c.textSecondary))
-                    drawText(text, topLeft = Offset(center.x - text.size.width / 2, center.y - text.size.height / 2))
-                    }
-                    if (marked) translate(-10.dp.toPx(), center.y - 9.dp.toPx()) { with(ribbon) { draw(GeometrySize(8.dp.toPx(), 18.dp.toPx())) } }
+                    val color = if (marked) c.textOnGold else if (chosen || ayah == marks.playing) c.textOnHighlight else if (marks.playing != null) c.textDimmed else c.textPrimary
+                    translate(end.left, end.top) { with(if (marked) marker else sign) { draw(end.size, colorFilter = if (marked) null else ColorFilter.tint(color)) } }
+                    if (ready == null || marked) drawNumber(layout.ink, box, color)
+                    if (marked) translate(-10.dp.toPx(), end.center.y - 9.dp.toPx()) { with(ribbon) { draw(GeometrySize(8.dp.toPx(), 18.dp.toPx())) } }
                 }
             }
         }
@@ -186,17 +229,14 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
         if (quick.isNotEmpty()) Canvas(Modifier.fillMaxSize().graphicsLayer()) { drawWords(quick) }
         // A layer of its own, so turning the page moves the drawing without repeating it.
         Canvas(Modifier.fillMaxSize().graphicsLayer { if (apart != null) compositingStrategy = CompositingStrategy.Offscreen }.pointerInput(Unit) { detectTapGestures { tap(it) } }) {
-            val bar = layout.line * 0.3f
             layout.titles.forEach { (surah, area) ->
                 with(band) { draw(area, c.band) }
                 val unit = area.height / SurahBand.HEIGHT
                 val name = measurer.measure(surahGlyph(surah), nameStyle.copy(fontSize = (SurahBand.NAME * surahGlyphScale(surah) * unit).toSp()), softWrap = false, maxLines = 1)
                 drawText(name, c.textPrimary, Offset(area.center.x - name.size.width / 2, area.top + SurahBand.NAME_LINE * unit - name.firstBaseline))
             }
-            layout.ink?.let { placed ->
-                (placed.page.basmalahs + placed.page.signs).forEach { draw(placed, it, if (marks.playing != null) c.textDimmed else c.textPrimary) }
-            }
-            layout.basmalahs.forEach { drawRoundRect(c.surfaceTrack, Offset(it.left, it.center.y - bar / 2), GeometrySize(it.width, bar), CornerRadius(bar / 2)) }
+            if (ready != null) drawImage(ready, colorFilter = ColorFilter.tint(c.textPrimary))
+            else layout.ink.page.run { basmalahs + signs }.forEach { draw(layout.ink, it, if (marks.playing != null) c.textDimmed else c.textPrimary) }
             // The dark design shows the recited ayah by its colour alone, over the light at the bottom of the screen.
             val raised = marks.selected ?: marks.playing.takeIf { c !== DarkColors }
             layout.words.filter { it.word.ayah == raised }.groupBy { it.area.top }.values.forEach { row ->
@@ -206,41 +246,6 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
             drawWords(still)
         }
     }
-}
-
-/** Gives every word its place. A line is as wide as the page, and a word as wide as its letters. */
-private fun arrange(page: MushafPage, width: Float, height: Float, smallest: Float, largest: Float, dp: Float): PageLayout {
-    val short = page.number <= 2
-    val rows = Rows(page, height, dp * minOf(1f, width / (DESIGN_WIDTH * dp))) { it.coerceAtMost(largest).coerceAtLeast(smallest * 0.6f) }
-    val line = rows.line
-    val start = if (short) (height - rows.height) / 2 else 0f
-    val words = mutableListOf<WordBox>()
-    val titles = mutableListOf<Pair<Int, Rect>>()
-    val basmalahs = mutableListOf<Rect>()
-    page.lines.forEachIndexed { row, item ->
-        val top = start + rows.tops[row]
-        when (item) {
-            is PageLine.Title -> titles += item.surah to Rect(4 * dp, top, width - 4 * dp, top + rows.heights[row])
-            PageLine.Basmalah -> basmalahs += Rect(width * 0.27f, top, width * 0.73f, top + rows.heights[row])
-            is PageLine.Words -> {
-                val weights = item.words.map { word -> letters(word.text).length.coerceAtLeast(1) + 0.8f }
-                val marks = item.words.count { it.ends } * line * 0.72f
-                val space = if (short) width * 0.72f else width
-                val natural = weights.sum() * line * 0.3f + marks
-                val used = if (natural < space * 0.7f) natural else space
-                val unit = (used - marks) / weights.sum()
-                var right = (width + used) / 2
-                item.words.forEachIndexed { i, word ->
-                    val wide = weights[i] * unit + if (word.ends) line * 0.72f else 0f
-                    val area = Rect(right - wide, top, right, top + line)
-                    val free = if (word.ends) line * 0.72f else 0f
-                    words += WordBox(word, area, area.copy(left = area.left + free), if (word.ends) area.copy(right = area.left + free) else null)
-                    right -= wide
-                }
-            }
-        }
-    }
-    return PageLayout(words, titles, basmalahs, line)
 }
 
 /** The width of a page in Figma. On a narrower screen the band becomes smaller with the text. */
@@ -303,13 +308,14 @@ private fun arrange(page: MushafPage, ink: PageInk, width: Float, height: Float,
     page.lines.forEachIndexed { row, item ->
         val y = top + rows.tops[row]
         if (item is PageLine.Title) titles += item.surah to Rect(left, y, width - left, y + rows.heights[row])
-        if (item !is PageLine.Words) return@forEachIndexed
-        // The sign of a quarter is a word of the text but not of the drawing.
-        val found = item.words.filter { it.text != QUARTER_SIGN }.map { word ->
-            val shape = shapes.next()
-            val end = if (word.ends) ends.next() else null
-            Triple(word, shape, end)
-        }
+    }
+    // The sign of a quarter is a word of the text but not of the drawing.
+    val found = page.lines.filterIsInstance<PageLine.Words>().flatMap { it.words }.filter { it.text != QUARTER_SIGN }.map { word ->
+        Triple(word, shapes.next(), if (word.ends) ends.next() else null)
+    }
+    // The line is the one of the drawing: on pages 345 and 577 the text breaks a line one word later than the print.
+    found.groupBy { (_, shape, _) -> shape.line }.forEach { (row, found) ->
+        val y = top + rows.tops[row]
         val bodies = found.map { (_, shape, _) -> placed.place(shape) }
         val marks = found.map { (_, _, end) -> end?.let { (number, sign) -> placed.sign(sign, number.line) } }
         found.forEachIndexed { i, (word, shape, end) ->
@@ -318,8 +324,8 @@ private fun arrange(page: MushafPage, ink: PageInk, width: Float, height: Float,
             val edge = marks[i]?.left ?: bodies[i].left
             val next = if (i == found.lastIndex) edge else (edge + bodies[i + 1].right) / 2
             val area = Rect(minOf(next, right), y, right, y + line)
-            words += WordBox(word, area, Rect(bodies[i].left, y, bodies[i].right, y + line), marks[i], shape, end?.first)
+            words += WordBox(word, shape, area, Rect(bodies[i].left, y, bodies[i].right, y + line), marks[i], end?.first)
         }
     }
-    return PageLayout(words, titles, emptyList(), line, placed)
+    return PageLayout(words, titles, line, placed)
 }

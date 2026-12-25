@@ -85,9 +85,12 @@ fun OverlayHost(state: Overlays) {
                 delay(3500)
                 if (state.message == message) state.message = null
             }
-            Toast(message.text, message.action, Modifier.bottomInset().padding(start = Space.s16, end = Space.s16, bottom = 108.dp)) {
-                state.message = null
-                message.onAction()
+            // On the line of the two buttons under the page.
+            Box(Modifier.floating().padding(bottom = 84.dp).heightIn(min = Size.s56), Alignment.Center) {
+                Toast(message.text, message.action) {
+                    state.message = null
+                    message.onAction()
+                }
             }
         }
     }
@@ -95,9 +98,9 @@ fun OverlayHost(state: Overlays) {
 
 /** Toast in Figma. */
 @Composable
-private fun Toast(text: String, action: String?, modifier: Modifier, onAction: () -> Unit) {
+private fun Toast(text: String, action: String?, onAction: () -> Unit) {
     Row(
-        modifier.card(RoundedCornerShape(Radius.r24), colors.surfaceToast, floating = true).heightIn(min = Size.s48).padding(start = Space.s18, end = if (action == null) Space.s18 else Space.s8, top = Space.s6, bottom = Space.s6),
+        Modifier.card(RoundedCornerShape(Radius.r24), colors.surfaceToast, floating = true).heightIn(min = Size.s48).padding(start = Space.s18, end = if (action == null) Space.s18 else Space.s8, top = Space.s6, bottom = Space.s6),
         Arrangement.spacedBy(Space.s16),
         Alignment.CenterVertically,
     ) {

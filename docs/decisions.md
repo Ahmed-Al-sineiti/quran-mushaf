@@ -33,13 +33,16 @@ Weak phones come first: the app must be clearly smooth on 4 GB of RAM, not barel
 | 201 and the tabs, 25 December 2026 | HONOR NIC-LX2, Android 15, 6 GB | 1.4 MB | 0.47 s | 41 MB |
 | The inside of every screen, 25 December 2026 | The same | 2.2 MB | 0.52 s | 47 MB |
 | The trial of quran-engine with the updated design and the comparison page, 25 December 2026 | The same | 8.4 MB | 0.57 s | 60 MB |
+| All 604 pages of Hafs (301), 25 December 2026 | The same | 48.2 MB | 0.60 s | 70 MB |
 
 The size and the memory grew with the drawn Hafs pages of the trial, the Amiri font and the font of the surah names. Late frames on the comparison page, two runs: 0% while scrolling, 2.3% to 4.7% while the card opens and closes. A step to another difference costs one late frame of 25 to 31 ms. The phone has 6 GB, so this does not stand for one of 4 GB.
+
+Turning the pages of Hafs, two runs in light mode: 3.3% late frames at a reader's pace, 4.2% to 5.7% when flicking as fast as possible. Memory reaches 121 to 150 MB while flicking through 48 pages and falls to 118 MB at rest. A page far away is ready in about 30 ms. Before a page is turned to, its words are made into one picture in graphics memory (`picture` in `mushaf/PageView.kt`). Two simpler ways were measured and left: drawing the shapes while the page moves gives 8.6% late frames when flicking, and ordinary pictures take up to 217 MB.
 
 ## Hafs page
 - Hafs is the main riwayah. It is always inside the app and is shown as already available
 - **The look is the Madinah mushaf, 1441 AH edition, as in Figma. It is not the light font.** This replaces the experiment's choice of one light font for every riwayah
-- **It is drawn with [quran-engine](https://github.com/quran-ws/quran-engine)** (Ahmed, 25 December 2026). It is MIT, its data is about 26 MB, it covers Hafs only, and it can colour, hide and select a single word. It is new, so ticket 301 tries it on his phone first and compares its page with Figma. If it is slow or differs, the choice is reopened before anything is built on it
+- **It is drawn with [quran-engine](https://github.com/quran-ws/quran-engine)** (Ahmed, 25 December 2026). It is MIT, its data adds 42 MB to the app, it covers Hafs only, and it can colour, hide and select a single word. It is new, so ticket 301 tries it on his phone first and compares its page with Figma. If it is slow or differs, the choice is reopened before anything is built on it
 - Colouring and hiding words are built with it, for Hafs first
 - It also supplies the names of the 114 surahs, in the calligraphy used in Figma. The names in Figma are examples
 - QCF4, the earlier choice, is the fallback: npm package `quran-qcf4` 1.1.0, 47 files, about 37 MB. Its mapping was compared with the text of the Complex and 77,220 words match. Its licence requires its owners' permission to redistribute it

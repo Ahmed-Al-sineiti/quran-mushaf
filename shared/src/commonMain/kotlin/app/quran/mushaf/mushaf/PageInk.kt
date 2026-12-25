@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.PathFillType
 import app.quran.mushaf.resources.Res
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.MissingResourceException
 
 /** A shape of the print, ready to be drawn in any colour. */
 class Ink(val area: Rect, val line: Int, val paths: List<Path>)
@@ -33,14 +32,8 @@ class PageInk(
     fun line(number: Int): Float = firstLine + number * lineSpacing
 
     companion object {
-        /** Null while it is being read, and [PageDrawing.Missing] when the page is not in the app. */
-        suspend fun load(page: Int): PageDrawing = withContext(Dispatchers.Default) {
-            val bytes = try {
-                Res.readBytes("files/pages/${page.toString().padStart(3, '0')}.qvp")
-            } catch (_: MissingResourceException) {
-                return@withContext PageDrawing.Missing
-            }
-            PageDrawing.Ready(of(readPageFile(bytes)))
+        suspend fun load(page: Int): PageInk = withContext(Dispatchers.Default) {
+            of(readPageFile(Res.readBytes("files/pages/${page.toString().padStart(3, '0')}.qvp")))
         }
 
         fun of(file: PageFile): PageInk {
@@ -59,13 +52,9 @@ class PageInk(
     }
 }
 
-sealed interface PageDrawing {
-    data object Missing : PageDrawing
-    class Ready(val ink: PageInk) : PageDrawing
-}
-
+/** Null while the page is being read. */
 @Composable
-fun pageDrawing(page: Int): State<PageDrawing?> = produceState<PageDrawing?>(null, page) { value = PageInk.load(page) }
+fun pageInk(page: Int): State<PageInk?> = produceState<PageInk?>(null, page) { value = PageInk.load(page) }
 
 /**
  * The outlines of a shape in as few paths as possible. An outline is filled by the even-odd rule, so two of them
