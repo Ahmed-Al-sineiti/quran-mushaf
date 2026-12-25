@@ -178,8 +178,7 @@ There is no blur anywhere in the design. None of these solutions changes how a s
 ## 7. Decisions and questions
 **Decided by Ahmed on 25 December 2026**
 - Hafs comes first, drawn with [quran-engine](https://github.com/quran-ws/quran-engine). The other riwayat are solved later
-- Coloured words are built for Hafs first
-- Hiding words in a session is not built now. The mushaf page is designed so that it can be added; the engine already hides and shows single words
+- Colouring and hiding single words are built together into the Hafs page, because the engine does both. The session screen that uses hiding (A14) still comes with the hifz tickets
 - Surah names come from quran-engine (data v0.8.0), not from Figma, whose 33 names are examples
 
 The questions below are not decided. The ticket is where the answer becomes necessary.
