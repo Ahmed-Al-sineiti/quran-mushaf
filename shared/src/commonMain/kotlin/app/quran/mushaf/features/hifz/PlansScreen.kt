@@ -88,7 +88,7 @@ private fun PlanItem(plan: Plan, today: Day, onClick: () -> Unit) = Column(Modif
         PlanName(plan, 24.sp, modifier = Modifier.weight(1f))
         Tag(plan.kind(), if (plan.revision) colors.surfaceGoldSoft else colors.surfaceMuted)
     }
-    PageBars(plan, today, 14.dp, colors.actionPrimary, colors.actionAccent, colors.surfaceTrack, Modifier.padding(top = Space.s8, bottom = Space.s10))
+    PageBars(plan, today, 14.dp, colors.actionBrand, colors.actionAccent, colors.surfaceTrack, Modifier.padding(top = Space.s8, bottom = Space.s10))
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
         val portion = plan.portionOn(today, today)
         val now = when {
@@ -121,7 +121,7 @@ internal fun PageBars(plan: Plan, today: Day, height: Dp, done: Color, now: Colo
 
 @Composable
 private fun RestingRow(plan: Plan, onOpen: () -> Unit, onAction: () -> Unit) = Row(Modifier.fillMaxWidth().press(onClick = onOpen).heightIn(min = 66.dp), Arrangement.spacedBy(Space.s12), Alignment.CenterVertically) {
-    Icon(if (plan.finished) Res.drawable.icon_check_circle_bold else Res.drawable.icon_pause_circle_linear, 26.dp, if (plan.finished) colors.actionPrimary else colors.textSecondary)
+    Icon(if (plan.finished) Res.drawable.icon_check_circle_bold else Res.drawable.icon_pause_circle_linear, 26.dp, if (plan.finished) colors.textBrand else colors.textSecondary)
     Column(Modifier.weight(1f)) {
         PlanName(plan, 18.sp)
         val pages = count(Res.string.count_pages, plan.pages)

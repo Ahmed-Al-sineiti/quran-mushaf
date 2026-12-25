@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +45,7 @@ import app.quran.mushaf.design.Button
 import app.quran.mushaf.design.ButtonSize
 import app.quran.mushaf.design.CardShape
 import app.quran.mushaf.design.Chevron
+import app.quran.mushaf.design.DarkColors
 import app.quran.mushaf.design.Divider
 import app.quran.mushaf.design.Dot
 import app.quran.mushaf.design.HeroCard
@@ -183,13 +185,13 @@ private fun FirstPlan(onNew: (Boolean) -> Unit) = Screen({ AppHeader(str(Res.str
 @Composable
 private fun PlanKinds(onNew: (Boolean) -> Unit) = Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.s12)) {
     KindCard(Res.drawable.plan_new, colors.surfaceGoldSoft, str(Res.string.plan_new), str(Res.string.plan_new_note), Modifier.weight(1f)) { onNew(false) }
-    KindCard(Res.drawable.plan_revision, colors.surfaceSoft, str(Res.string.revision), str(Res.string.plan_revision_note), Modifier.weight(1f)) { onNew(true) }
+    KindCard(Res.drawable.plan_revision, colors.surfaceTint, str(Res.string.revision), str(Res.string.plan_revision_note), Modifier.weight(1f)) { onNew(true) }
 }
 
 @Composable
 private fun KindCard(picture: DrawableResource, fill: Color, title: String, note: String, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.fillMaxHeight().card().press(CardShape, onClick = onClick).border(1.dp, colors.borderDefault, CardShape).padding(start = Space.s8, end = Space.s8, top = Space.s8, bottom = Space.s18)) {
-        Box(Modifier.fillMaxWidth().height(124.dp).background(fill, RoundedCornerShape(Radius.r24)), Alignment.Center) { Image(painterResource(picture), null, Modifier.size(140.dp, 100.dp)) }
+    Column(modifier.fillMaxHeight().card().press(CardShape, onClick = onClick).border(1.dp, if (colors === DarkColors) Color.Transparent else colors.borderDefault, CardShape).padding(start = Space.s8, end = Space.s8, top = Space.s8, bottom = Space.s18)) {
+        Box(Modifier.fillMaxWidth().height(124.dp).background(fill, RoundedCornerShape(Radius.r20)), Alignment.Center) { Image(painterResource(picture), null, Modifier.size(140.dp, 100.dp)) }
         Label(title, type.headingS, modifier = Modifier.padding(start = Space.s10, end = Space.s10, top = Space.s14))
         Label(note, type.bodyS, colors.textSecondary, Modifier.padding(horizontal = Space.s10))
     }
@@ -215,11 +217,11 @@ private enum class DayMark { Done, Missed, Today, Coming, Chosen }
 private fun Mark(mark: DayMark) = Box(Modifier.size(26.dp), Alignment.Center) {
     val under = colors.surfacePage
     when (mark) {
-        DayMark.Done -> { Dot(24.dp, under); Icon(Res.drawable.icon_check_circle_bold, 26.dp, colors.actionPrimary, str(Res.string.day_done)) }
+        DayMark.Done -> { Dot(24.dp, under); Icon(Res.drawable.icon_check_circle_bold, 26.dp, colors.textBrand, str(Res.string.day_done)) }
         DayMark.Missed -> { Dot(26.dp, under); Icon(Res.drawable.icon_minus_circle_linear, 26.dp, colors.textAccent) }
-        DayMark.Today -> Dot(26.dp, colors.actionAccent)
+        DayMark.Today -> { Box(Modifier.wrapContentSize(unbounded = true)) { Dot(38.dp, colors.surfaceGoldSoft) }; Dot(26.dp, colors.actionAccent) }
         DayMark.Coming -> Box(Modifier.size(14.dp).background(under, PillShape).border(2.dp, colors.borderStrong, PillShape))
-        DayMark.Chosen -> Box(Modifier.size(26.dp).background(under, PillShape).border(7.dp, colors.actionPrimary, PillShape))
+        DayMark.Chosen -> Box(Modifier.size(26.dp).background(under, PillShape).border(7.dp, colors.borderBrand, PillShape))
     }
 }
 
@@ -284,7 +286,7 @@ private fun WorkRow(mark: DayMark, day: Day, work: List<Pair<Plan, Portion>>, na
     var open by rememberSaveable { mutableStateOf(false) }
     val note = count(Res.string.count_works, work.size) + " · " + count(Res.string.count_pages, work.sumOf { it.second.pages })
     DayRow(mark, day.short(), note, Modifier.press { open = !open }, open, if (open) Res.drawable.icon_alt_arrow_up_linear else Res.drawable.icon_alt_arrow_down_linear)
-    if (open) Column(Modifier.padding(start = 42.dp, top = Space.s2, bottom = Space.s10).card(RoundedCornerShape(Radius.r24)).padding(horizontal = Space.s16, vertical = Space.s2)) {
+    if (open) Column(Modifier.padding(start = 42.dp, top = Space.s2, bottom = Space.s10).card(RoundedCornerShape(Radius.r20)).padding(horizontal = Space.s16, vertical = Space.s2)) {
         work.forEachIndexed { i, (plan, portion) ->
             if (i > 0) Divider()
             Row(Modifier.heightIn(min = Size.s48), Arrangement.spacedBy(Space.s10), Alignment.CenterVertically) {
@@ -360,7 +362,7 @@ private fun MissedCard(plan: Plan, today: Day, onChange: (Plan) -> Unit) = HeroC
 
 @Composable
 private fun Choice(title: String, note: String, onClick: () -> Unit) = Row(
-    Modifier.fillMaxWidth().press(RoundedCornerShape(Radius.r24), onClick = onClick).background(colors.overlayWhite10).heightIn(min = Size.s72).padding(horizontal = Space.s16), Arrangement.spacedBy(Space.s10), Alignment.CenterVertically,
+    Modifier.fillMaxWidth().press(RoundedCornerShape(Radius.r20), onClick = onClick).background(colors.overlayWhite10).heightIn(min = Size.s72).padding(horizontal = Space.s16), Arrangement.spacedBy(Space.s10), Alignment.CenterVertically,
 ) {
     Column(Modifier.weight(1f)) {
         Label(title, type.titleM, colors.textOnHero)

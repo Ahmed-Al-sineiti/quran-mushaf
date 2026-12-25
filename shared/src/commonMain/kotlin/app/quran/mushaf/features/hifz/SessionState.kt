@@ -31,8 +31,8 @@ class SessionState(val plan: Plan, val portion: Portion) {
     var uncovered by mutableIntStateOf(0)
         private set
     /** Words the user had to be shown. */
-    var helped by mutableIntStateOf(0)
-        private set
+    val helped: Int get() = shown.size
+    private var shown by mutableStateOf(emptySet<Pair<Ayah, Int>>())
     private var touched by mutableStateOf(emptySet<Pair<Ayah, Int>>())
     private var order = emptyList<Word>()
     private var places = emptyMap<Pair<Ayah, Int>, Int>()
@@ -50,7 +50,14 @@ class SessionState(val plan: Plan, val portion: Portion) {
 
     fun isHidden(word: Word): Boolean {
         val key = word.ayah to word.index
-        return phase != SessionPhase.Result && (places[key] ?: -1) >= uncovered && key !in touched
+        return phase != SessionPhase.Result && (places[key] ?: -1) >= uncovered && key !in touched && !isLit(word)
+    }
+
+    /** The first words before the start, and the words that were shown at the end. */
+    fun isLit(word: Word): Boolean = when (phase) {
+        SessionPhase.Result -> !alone && word.ayah to word.index in shown
+        SessionPhase.Ready -> order.firstOrNull()?.let { it.ayah == word.ayah && it.index == word.index } == true
+        else -> false
     }
 
     fun startFrom(ayah: Ayah) {
@@ -65,8 +72,8 @@ class SessionState(val plan: Plan, val portion: Portion) {
     }
 
     fun showWord() {
-        if (uncovered >= order.size) return
-        helped++
+        val word = order.getOrNull(uncovered) ?: return
+        shown = shown + (word.ayah to word.index)
         next()
     }
 
@@ -78,7 +85,7 @@ class SessionState(val plan: Plan, val portion: Portion) {
     fun touch(word: Word) {
         if (!isHidden(word)) return
         touched = touched + (word.ayah to word.index)
-        helped++
+        shown = touched
         skipTouched()
         if (uncovered >= order.size) phase = SessionPhase.Result
     }
@@ -95,7 +102,7 @@ class SessionState(val plan: Plan, val portion: Portion) {
 
     private fun reset() {
         uncovered = 0
-        helped = 0
+        shown = emptySet()
         touched = emptySet()
         from = null
         phase = SessionPhase.Ready

@@ -108,6 +108,9 @@ class MushafText private constructor(private val pages: List<List<String>>) {
 
 /** A whole ayah and the page it starts on. */
 class Verse(val ayah: Ayah, val page: Int, val text: String) {
+    /** With the sign that ends the ayah and its number, as the mushaf writes them. */
+    val numbered: String get() = text + " ۝" + ayah.number.toString().map { '٠' + (it - '0') }.joinToString("")
+
     val wordCount: Int get() = text.count { it == ' ' } + 1
 
     fun opening(words: Int): String {

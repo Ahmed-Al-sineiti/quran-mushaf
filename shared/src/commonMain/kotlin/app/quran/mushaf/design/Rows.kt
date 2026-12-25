@@ -1,6 +1,5 @@
 package app.quran.mushaf.design
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,8 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -26,7 +23,6 @@ import app.quran.mushaf.resources.Res
 import app.quran.mushaf.resources.icon_check_circle_bold
 import app.quran.mushaf.resources.ornament_card
 import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 
 /** A card that holds rows. */
 @Composable
@@ -69,7 +65,7 @@ fun InfoRow(label: String, value: String, last: Boolean = false, icon: DrawableR
 @Composable
 fun OptionRow(title: String, selected: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(PillShape).background(if (selected) colors.surfaceHero else Color.Transparent)
+        Modifier.fillMaxWidth().clip(CardShape).background(if (selected) colors.surfaceHero else Color.Transparent)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .heightIn(min = if (selected) Size.s60 else Size.s56).padding(horizontal = Space.s20),
         verticalAlignment = Alignment.CenterVertically,
@@ -84,9 +80,9 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) = Label(text, type
 
 /** A dark card with the eight-pointed star of the design in its corner. */
 @Composable
-fun HeroCard(modifier: Modifier = Modifier, shape: Shape = CardShape, ornament: DrawableResource = Res.drawable.ornament_card, content: @Composable ColumnScope.() -> Unit) {
-    Box(modifier.fillMaxWidth().card(shape, colors.surfaceHero)) {
-        Image(painterResource(ornament), null, Modifier.matchParentSize(), Alignment.TopStart, ContentScale.Crop)
+fun HeroCard(modifier: Modifier = Modifier, small: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    Box(modifier.fillMaxWidth().card(CardShape, colors.surfaceHero, floating = !small)) {
+        if (small) Ornament(Res.drawable.ornament_card, 256.dp, 120.dp) else Ornament(Res.drawable.ornament_card, 320.dp, 150.dp)
         Column(Modifier.fillMaxWidth(), content = content)
     }
 }

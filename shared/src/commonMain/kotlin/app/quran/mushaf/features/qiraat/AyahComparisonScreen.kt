@@ -28,6 +28,7 @@ import app.quran.mushaf.data.differences
 import app.quran.mushaf.design.AppHeader
 import app.quran.mushaf.design.Icon
 import app.quran.mushaf.design.IconButton
+import app.quran.mushaf.design.IconButtonStyle
 import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.MaxWidth
 import app.quran.mushaf.design.PillShape
@@ -70,13 +71,14 @@ fun AyahComparisonScreen(ayah: Ayah, base: Riwayah, other: Riwayah, text: Mushaf
         Box(Modifier.padding(horizontal = Space.s16)) {
             AppHeader(str(Res.string.ayah_between), onBack = onBack) { IconButton(Res.drawable.icon_share_linear, str(Res.string.share), { onShare("$place\n${base.fullName}، ${other.fullName}\n$note") }) }
         }
-        val top = RoundedCornerShape(topStart = Radius.r36, topEnd = Radius.r36)
-        Box(Modifier.padding(top = Space.s16).widthIn(max = MaxWidth).weight(1f).fillMaxWidth().background(colors.actionHighlight.compositeOver(colors.surfacePage), top)) {
+        // The second panel lies over the end of the first.
+        val top = RoundedCornerShape(topStart = Radius.r32, topEnd = Radius.r32)
+        Box(Modifier.padding(top = Space.s16).widthIn(max = MaxWidth).weight(1f).fillMaxWidth().background(colors.surfaceHero, top)) {
             Column(Modifier.fillMaxSize()) {
-                Half(ayah, difference, base, text, Modifier.weight(1f).background(colors.surfaceHero, RoundedCornerShape(Radius.r36)), colors.textOnHero, colors.surfaceWhite, colors.textHeroInverse, colors.overlayWhite20)
-                Half(ayah, difference, other, text, Modifier.weight(1f).padding(bottom = 104.dp), colors.textOnHighlight, colors.surfaceToast, colors.textOnHero, colors.statePressed)
+                Half(ayah, difference, base, text, Modifier.weight(0.42f), colors.textOnHero, IconButtonStyle.White, colors.surfaceWhite, colors.textHeroInverse, colors.overlayWhite20)
+                Half(ayah, difference, other, text, Modifier.weight(0.58f).background(colors.actionHighlightSolid, top).padding(bottom = 96.dp), colors.textOnGold, IconButtonStyle.Ink, colors.actionInkSolid, colors.textGold, colors.actionInkSolid.copy(alpha = 0.16f))
             }
-            Column(Modifier.align(Alignment.BottomCenter).floating().fillMaxWidth().card().padding(horizontal = Space.s18, vertical = Space.s14)) {
+            Column(Modifier.align(Alignment.BottomCenter).floating().fillMaxWidth().card(floating = true).padding(horizontal = Space.s18, vertical = Space.s14)) {
                 if (difference != null) Label(str(Res.string.difference_in, difference.letters), type.titleS)
                 Label(note, type.bodyS, colors.textSecondary)
             }
@@ -85,17 +87,17 @@ fun AyahComparisonScreen(ayah: Ayah, base: Riwayah, other: Riwayah, text: Mushaf
 }
 
 @Composable
-private fun Half(ayah: Ayah, difference: Difference?, riwayah: Riwayah, text: MushafText?, modifier: Modifier, color: Color, fill: Color, marked: Color, empty: Color) {
+private fun Half(ayah: Ayah, difference: Difference?, riwayah: Riwayah, text: MushafText?, modifier: Modifier, color: Color, button: IconButtonStyle, fill: Color, marked: Color, empty: Color) {
     val overlays = overlays
     val later = str(Res.string.sound_later)
     Column(modifier.fillMaxWidth().padding(horizontal = Space.s22, vertical = Space.s20)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Label(riwayah.fullName, type.headingS, color)
-                Label(str(Res.string.ayah_number, ayah.number.arabic()), type.bodyS, color)
+                Label(riwayah.fullName, type.headingM, color)
+                Label(ayah.placeIn(riwayah), type.bodyS, color)
             }
-            Box(Modifier.size(Size.s52).press(PillShape) { overlays.say(later) }.background(fill), Alignment.Center) { Icon(Res.drawable.icon_play_bold, tint = marked, description = str(Res.string.listen_to, riwayah.fullName)) }
+            IconButton(Res.drawable.icon_play_bold, str(Res.string.listen_to, riwayah.fullName), { overlays.say(later) }, style = button, size = Size.s52)
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { RiwayahText(difference, riwayah, text, 26.sp, color, fill, marked, empty, ayah) }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Space.s4)) { RiwayahText(difference, riwayah, text, 28.sp, color, fill, marked, empty, ayah) }
     }
 }

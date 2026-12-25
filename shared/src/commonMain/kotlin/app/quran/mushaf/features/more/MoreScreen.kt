@@ -103,7 +103,7 @@ fun MoreScreen(
 }
 
 @Composable
-private fun SignInCard(user: UserData, onSignIn: () -> Unit) = HeroCard {
+private fun SignInCard(user: UserData, onSignIn: () -> Unit) = HeroCard(small = true) {
     Column(Modifier.padding(horizontal = Space.s18, vertical = Space.s16)) {
         Label(str(Res.string.keep_progress), type.headingS, colors.textOnHero)
         val plans = count(Res.string.count_plans, user.plans.size)

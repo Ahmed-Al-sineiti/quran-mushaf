@@ -59,7 +59,7 @@ fun AyahPanel(
     onQiraat: () -> Unit,
     onMark: () -> Unit,
 ) {
-    Column(modifier.fillMaxWidth().card(RoundedCornerShape(Radius.r32)).padding(start = Space.s14, end = Space.s14, top = Space.s10, bottom = Space.s14)) {
+    Column(modifier.fillMaxWidth().card(RoundedCornerShape(Radius.r32), floating = true).padding(start = Space.s14, end = Space.s14, top = Space.s10, bottom = Space.s14)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Label(ayah.place(), type.titleM, modifier = Modifier.weight(1f), maxLines = 1)
             IconButton(Res.drawable.icon_copy_linear, str(Res.string.copy), onCopy, style = IconButtonStyle.Ghost, size = Size.s44)

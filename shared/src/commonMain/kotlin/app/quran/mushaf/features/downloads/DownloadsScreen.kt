@@ -33,6 +33,7 @@ import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.ProgressRing
 import app.quran.mushaf.design.Screen
 import app.quran.mushaf.design.SectionTitle
+import app.quran.mushaf.design.Size
 import app.quran.mushaf.design.Space
 import app.quran.mushaf.design.Tabs
 import app.quran.mushaf.design.arabic
@@ -123,9 +124,9 @@ private fun ItemRow(item: Item, downloads: Downloads, onDelete: (Item) -> Unit) 
         progress != null -> ProgressRing(progress, str(Res.string.download_stop)) { downloads.stop(item.id) }
         downloads.isOnPhone(item.id) -> {
             Icon(Res.drawable.icon_check_circle_bold, tint = colors.textSuccess)
-            if (!item.fixed) IconButton(Res.drawable.icon_trash_bin_minimalistic_linear, str(Res.string.delete_name, item.name), { onDelete(item) }, style = IconButtonStyle.Soft, iconSize = 22.dp)
+            if (!item.fixed) IconButton(Res.drawable.icon_trash_bin_minimalistic_linear, str(Res.string.delete_name, item.name), { onDelete(item) }, style = IconButtonStyle.Soft, size = Size.s44, iconSize = 22.dp, tint = colors.textSecondary)
         }
-        else -> IconButton(Res.drawable.icon_download_minimalistic_linear, str(Res.string.download_name, item.name), { downloads.start(item.id) }, style = IconButtonStyle.Soft)
+        else -> IconButton(Res.drawable.icon_download_minimalistic_linear, str(Res.string.download_name, item.name), { downloads.start(item.id) }, style = IconButtonStyle.Soft, size = Size.s44)
     }
 }
 

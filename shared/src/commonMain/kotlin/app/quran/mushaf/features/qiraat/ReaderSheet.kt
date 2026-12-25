@@ -116,7 +116,7 @@ private fun RiwayahCard(riwayah: Riwayah, current: Boolean, downloads: Downloads
             Label(note, type.bodyS, colors.textSecondary)
         }
         when {
-            current -> Icon(Res.drawable.icon_check_circle_bold, 28.dp, colors.actionPrimary)
+            current -> Icon(Res.drawable.icon_check_circle_bold, 28.dp, colors.textBrand)
             progress != null -> ProgressRing(progress, str(Res.string.download_stop)) { downloads.stop(riwayah.name) }
             here -> Button(str(Res.string.read_with), { onRead(riwayah) }, size = ButtonSize.M)
             else -> Button(str(Res.string.download_it), { downloads.start(riwayah.name) }, size = ButtonSize.M)

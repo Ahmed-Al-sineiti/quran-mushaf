@@ -73,7 +73,7 @@ fun ReciterSheet(user: UserData, downloads: Downloads, onDownload: (Reciter) -> 
     Sheet(str(Res.string.reciter), str(Res.string.reciters_of, riwayah.short), isStep = true) {
         shown.forEachIndexed { i, reciter ->
             Row(Modifier.fillMaxWidth().heightIn(min = Size.s72), Arrangement.spacedBy(Space.s14), Alignment.CenterVertically) {
-                Box(Modifier.size(Size.s44).border(1.dp, colors.borderStrong, PillShape).press(PillShape) { overlays.say(sample) }, Alignment.Center) {
+                Box(Modifier.size(Size.s44).border(1.5.dp, colors.borderStrong, PillShape).press(PillShape) { overlays.say(sample) }, Alignment.Center) {
                     Icon(Res.drawable.icon_play_bold, 18.dp, description = str(Res.string.reciter_sample, reciter.name))
                 }
                 Column(Modifier.weight(1f).press { user.reciter = reciter.id; overlays.close() }.heightIn(min = Size.s72), Arrangement.Center) {
@@ -83,7 +83,7 @@ fun ReciterSheet(user: UserData, downloads: Downloads, onDownload: (Reciter) -> 
                 val running = downloads.progress(reciter.id) ?: downloads.progress(reciter.surahId)
                 when {
                     running != null -> ProgressRing(running, str(Res.string.download_stop)) { downloads.stop(reciter.id); downloads.stop(reciter.surahId) }
-                    reciter.id == user.reciter -> Box(Modifier.size(Size.s44), Alignment.Center) { Icon(Res.drawable.icon_check_circle_bold, 26.dp, colors.actionPrimary) }
+                    reciter.id == user.reciter -> Box(Modifier.size(Size.s44), Alignment.Center) { Icon(Res.drawable.icon_check_circle_bold, 26.dp, colors.textBrand) }
                     !downloads.isOnPhone(reciter.id) -> IconButton(Res.drawable.icon_download_minimalistic_linear, str(Res.string.download_name, reciter.name), { onDownload(reciter) }, style = IconButtonStyle.Ghost, size = Size.s44)
                 }
             }
@@ -135,7 +135,7 @@ fun OfflineSheet(user: UserData, downloads: Downloads, onChoose: (String) -> Uni
     Label(str(Res.string.not_saved, Reciters.first { it.id == user.reciter }.name), type.bodyL, colors.textSecondary, Modifier.padding(bottom = Space.s8))
     Reciters.filter { downloads.isOnPhone(it.id) }.forEach { reciter ->
         Row(Modifier.fillMaxWidth().press { onChoose(reciter.id) }.heightIn(min = Size.s72), Arrangement.spacedBy(Space.s14), Alignment.CenterVertically) {
-            Box(Modifier.size(Size.s48).background(colors.surfaceAvatar, PillShape), Alignment.Center) { Icon(Res.drawable.icon_play_bold, 22.dp) }
+            Box(Modifier.size(Size.s48).background(colors.actionGold, PillShape), Alignment.Center) { Icon(Res.drawable.icon_play_bold, 22.dp, colors.textOnGold) }
             Label(reciter.name, type.titleM)
         }
         Divider()

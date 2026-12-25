@@ -24,13 +24,13 @@ import app.quran.mushaf.resources.Res
 import app.quran.mushaf.resources.icon_alt_arrow_down_linear
 import app.quran.mushaf.resources.icon_magnifier_linear
 
-private val FieldShape = RoundedCornerShape(26.dp)
+private val FieldShape = RoundedCornerShape(Radius.r24)
 
 /** Search Field in Figma. The microphone waits for its decision (question 8 of the map). */
 @Composable
 fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, fieldModifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().card(FieldShape).heightIn(min = Size.s48).padding(horizontal = Space.s16),
+        modifier.fillMaxWidth().card(FieldShape, floating = true).heightIn(min = Size.s48).padding(horizontal = Space.s16),
         Arrangement.spacedBy(Space.s10),
         Alignment.CenterVertically,
     ) {
@@ -43,7 +43,7 @@ fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifie
 @Composable
 fun SearchButton(hint: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().card(FieldShape).press(onClick = onClick).heightIn(min = Size.s52).padding(horizontal = Space.s16),
+        modifier.fillMaxWidth().card(FieldShape, floating = true).press(onClick = onClick).heightIn(min = Size.s52).padding(horizontal = Space.s16),
         Arrangement.spacedBy(Space.s10),
         Alignment.CenterVertically,
     ) {
@@ -57,7 +57,7 @@ fun SearchButton(hint: String, onClick: () -> Unit, modifier: Modifier = Modifie
 fun TextField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, lines: Int = 1, keyboard: KeyboardType = KeyboardType.Text, error: Boolean = false) {
     val shape = RoundedCornerShape(Radius.r24)
     Box(
-        modifier.fillMaxWidth().card(shape).border(2.dp, if (error) colors.textDanger else Color.Transparent, shape)
+        modifier.fillMaxWidth().card(shape, floating = true).border(2.dp, if (error) colors.textDanger else Color.Transparent, shape)
             .heightIn(min = if (lines == 1) Size.s56 else 28.dp * lines).padding(horizontal = Space.s18, vertical = Space.s14),
         if (lines == 1) Alignment.CenterStart else Alignment.TopStart,
     ) { Input(value, onChange, hint, Modifier.fillMaxWidth(), lines, keyboard) }
@@ -82,7 +82,7 @@ private fun Input(value: String, onChange: (String) -> Unit, hint: String, modif
 /** Select Field in Figma: opens a sheet to choose from. */
 @Composable
 fun SelectField(title: String, note: String, onClick: () -> Unit, modifier: Modifier = Modifier, small: Boolean = false) {
-    val shape = RoundedCornerShape(if (small) Radius.r24 else 26.dp)
+    val shape = FieldShape
     Row(
         (if (small) modifier.card(shape) else modifier.fillMaxWidth()).press(shape, onClick = onClick)
             .background(if (small) colors.surfaceCard else colors.surfaceSoft)

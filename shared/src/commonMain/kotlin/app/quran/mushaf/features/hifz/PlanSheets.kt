@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,6 +26,7 @@ import app.quran.mushaf.design.Divider
 import app.quran.mushaf.design.Icon
 import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.PillShape
+import app.quran.mushaf.design.Radius
 import app.quran.mushaf.design.Sheet
 import app.quran.mushaf.design.Size
 import app.quran.mushaf.design.Space
@@ -67,7 +69,7 @@ internal fun ReminderSheet(minutes: Int, onDone: (Int) -> Unit) {
     Sheet(str(Res.string.remind_when), footer = { Button(str(Res.string.done), { onDone(half * 720 + (hour + 1) % 12 * 60 + minute * 5) }, Modifier.fillMaxWidth()) }) {
         Label(str(Res.string.remind_note), type.bodyM, colors.textSecondary, Modifier.padding(bottom = Space.s8))
         Box(contentAlignment = Alignment.Center) {
-            Box(Modifier.fillMaxWidth().height(Size.s52).background(colors.surfaceSoft, PillShape))
+            Box(Modifier.fillMaxWidth().height(Size.s52).background(colors.surfaceMuted, RoundedCornerShape(Radius.r24)))
             Row {
                 Wheel(listOf(str(Res.string.morning), str(Res.string.evening)), half, { half = it }, Modifier.weight(1.2f))
                 Wheel((0 until 60 step 5).map { it.toString().padStart(2, '0').arabic() }, minute, { minute = it }, Modifier.weight(1f))

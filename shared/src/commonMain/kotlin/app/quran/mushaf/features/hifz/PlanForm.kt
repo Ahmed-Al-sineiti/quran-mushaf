@@ -28,13 +28,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.quran.mushaf.data.Day
@@ -42,6 +42,7 @@ import app.quran.mushaf.data.Plan
 import app.quran.mushaf.data.PlanUnit
 import app.quran.mushaf.data.today
 import app.quran.mushaf.design.Button
+import app.quran.mushaf.design.DarkColors
 import app.quran.mushaf.design.Dot
 import app.quran.mushaf.design.Icon
 import app.quran.mushaf.design.IconButton
@@ -49,6 +50,7 @@ import app.quran.mushaf.design.IconButtonStyle
 import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.LimitedText
 import app.quran.mushaf.design.MaxWidth
+import app.quran.mushaf.design.Ornament
 import app.quran.mushaf.design.PillShape
 import app.quran.mushaf.design.Radius
 import app.quran.mushaf.design.Size
@@ -56,6 +58,7 @@ import app.quran.mushaf.design.Space
 import app.quran.mushaf.design.Tabs
 import app.quran.mushaf.design.arabic
 import app.quran.mushaf.design.bottomInset
+import app.quran.mushaf.design.card
 import app.quran.mushaf.design.colors
 import app.quran.mushaf.design.form
 import app.quran.mushaf.design.full
@@ -81,6 +84,7 @@ import app.quran.mushaf.resources.less
 import app.quran.mushaf.resources.more_amount
 import app.quran.mushaf.resources.new_plan
 import app.quran.mushaf.resources.ornament_dial
+import app.quran.mushaf.resources.ornament_dial_dark
 import app.quran.mushaf.resources.ornament_header
 import app.quran.mushaf.resources.plan_edit
 import app.quran.mushaf.resources.plan_options
@@ -104,10 +108,10 @@ import org.jetbrains.compose.resources.painterResource
 
 /** The dark top of the plan screens. */
 @Composable
-internal fun PlanTop(ornament: DrawableResource, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(bottomStart = Radius.r40, bottomEnd = Radius.r40)
+internal fun PlanTop(ornament: DrawableResource, tall: Dp, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(bottomStart = Radius.r32, bottomEnd = Radius.r32)
     Box(Modifier.fillMaxWidth().clip(shape).background(colors.surfaceHero), Alignment.TopCenter) {
-        Image(painterResource(ornament), null, Modifier.matchParentSize(), Alignment.TopStart, ContentScale.Crop)
+        Ornament(ornament, 393.dp, tall)
         Column(Modifier.topInset().widthIn(max = MaxWidth).fillMaxWidth().padding(horizontal = Space.s16), content = content)
     }
 }
@@ -119,11 +123,11 @@ fun PlanForm(first: Plan, original: Plan?, today: Day, onBack: () -> Unit, onOpt
     var plan by remember { mutableStateOf(first) }
     val title = if (original != null) str(Res.string.plan_edit) else if (plan.revision) str(Res.string.plan_revision) else str(Res.string.new_plan)
     Column(Modifier.fillMaxSize().background(colors.background), horizontalAlignment = Alignment.CenterHorizontally) {
-        PlanTop(Res.drawable.ornament_header) {
+        PlanTop(Res.drawable.ornament_header, 264.dp) {
             Row(Modifier.heightIn(min = Size.s52), Arrangement.spacedBy(Space.s12), Alignment.CenterVertically) {
                 IconButton(Res.drawable.icon_arrow_right_linear, str(Res.string.back), onBack, style = IconButtonStyle.Glass)
                 Label(title, type.headingM, colors.textOnHero, Modifier.weight(1f).semantics { heading() })
-                if (original != null) IconButton(Res.drawable.icon_menu_dots_bold, str(Res.string.plan_options), onOptions, style = IconButtonStyle.Glass)
+                if (original != null) IconButton(Res.drawable.icon_menu_dots_bold, str(Res.string.plan_options), onOptions, style = IconButtonStyle.HeroSoft)
             }
             Column(Modifier.padding(start = Space.s8, end = Space.s8, top = Space.s12, bottom = Space.s24)) {
                 PlanName(plan, 38.sp, colors.textOnHero)
@@ -188,7 +192,7 @@ private fun Amount(plan: Plan, onChange: (Int) -> Unit) {
         Step(Res.drawable.icon_minus_linear, str(Res.string.less), plan.amount > 1) { onChange(plan.amount - 1) }
         Box(Modifier.size(148.dp), Alignment.Center) {
             Dot(102.dp, colors.surfaceCard)
-            Image(painterResource(Res.drawable.ornament_dial), null, Modifier.fillMaxSize())
+            Image(painterResource(if (colors === DarkColors) Res.drawable.ornament_dial_dark else Res.drawable.ornament_dial), null, Modifier.fillMaxSize())
             LimitedText {
                 Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
                     Label(plan.amount.arabic(), type.displayL.copy(lineHeight = 46.sp))
@@ -202,8 +206,8 @@ private fun Amount(plan: Plan, onChange: (Int) -> Unit) {
 
 @Composable
 private fun Step(icon: DrawableResource, name: String, enabled: Boolean, onClick: () -> Unit) = Box(
-    Modifier.size(Size.s60).alpha(if (enabled) 1f else 0.4f).press(PillShape, name, enabled, onClick = onClick).background(colors.surfaceCard).border(1.dp, colors.borderStrong, PillShape), Alignment.Center,
-) { Icon(icon, 28.dp, description = name) }
+    Modifier.alpha(if (enabled) 1f else 0.4f).size(Size.s60).card(PillShape, colors.surfaceRaised, floating = true).border(1.dp, if (colors === DarkColors) Color.Transparent else colors.borderStrong, PillShape).press(PillShape, name, enabled, onClick = onClick), Alignment.Center,
+) { Icon(icon, 24.dp, description = name) }
 
 @Composable
 private fun WeekDays(days: Set<Int>, onChange: (Set<Int>) -> Unit) {
@@ -211,9 +215,9 @@ private fun WeekDays(days: Set<Int>, onChange: (Set<Int>) -> Unit) {
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
         WeekLetters.forEachIndexed { i, letter ->
             val on = i in days
-            val shape = RoundedCornerShape(Radius.r24)
+            val shape = RoundedCornerShape(Radius.r20)
             Column(
-                Modifier.size(Size.s44, Size.s52).clip(shape).background(if (on) colors.surfaceTint else Color.Transparent).border(1.dp, if (on) Color.Transparent else colors.borderDefault, shape)
+                Modifier.size(Size.s44, Size.s52).clip(shape).background(if (on) colors.surfaceMuted else Color.Transparent).border(1.dp, if (on) Color.Transparent else colors.borderStrong, shape)
                     // At least one day stays.
                     .toggleable(on, role = Role.Checkbox) { if (it || days.size > 1) onChange(if (it) days + i else days - i) }
                     .clearAndSetSemantics { contentDescription = names[i]; selected = on },

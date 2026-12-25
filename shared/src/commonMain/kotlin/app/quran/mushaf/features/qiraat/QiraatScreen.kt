@@ -24,6 +24,8 @@ import app.quran.mushaf.design.ButtonSize
 import app.quran.mushaf.design.ButtonStyle
 import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.NavBarSpace
+import app.quran.mushaf.design.Ornament
+import app.quran.mushaf.design.Radius
 import app.quran.mushaf.design.Screen
 import app.quran.mushaf.design.Space
 import app.quran.mushaf.design.card
@@ -61,11 +63,11 @@ fun QiraatScreen(user: UserData, onCompare: () -> Unit, onReader: (Reader) -> Un
 @Composable
 private fun ReaderCard(reader: Reader, chosen: Riwayah, modifier: Modifier, onClick: () -> Unit) {
     val on = chosen in reader.riwayat
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(Radius.r24)
     val main = if (on) colors.textOnHero else colors.textPrimary
     val soft = if (on) colors.textOnHeroMuted else colors.textSecondary
     Box(modifier.card(shape, if (on) colors.surfaceHero else colors.surfaceCard).press(onClick = onClick).heightIn(min = 104.dp)) {
-        if (on) Image(painterResource(Res.drawable.ornament_card), null, Modifier.matchParentSize(), Alignment.TopStart, ContentScale.Crop)
+        if (on) Ornament(Res.drawable.ornament_card, 256.dp, 120.dp)
         Column(Modifier.padding(horizontal = Space.s16, vertical = Space.s12)) {
             Label(reader.city, type.captionS, soft)
             Label(reader.name, type.headingS, main)

@@ -16,17 +16,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 
-private val Outer = RoundedCornerShape(26.dp)
-private val Inner = RoundedCornerShape(22.dp)
+private val Outer = RoundedCornerShape(Radius.r24)
+private val Inner = RoundedCornerShape(Radius.r20)
 
 /** Tabs in Figma. [raised] is the quieter kind: the open tab is a white card. */
 @Composable
 fun Tabs(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, raised: Boolean = false) {
     val c = colors
     Row(
-        modifier.fillMaxWidth().background(if (raised) c.surfaceMuted else c.surfaceSoft, Outer).padding(Space.s4).selectableGroup(),
+        modifier.fillMaxWidth().background(c.surfaceSoft, Outer).padding(Space.s4).selectableGroup(),
         Arrangement.spacedBy(Space.s4),
     ) {
         options.forEachIndexed { i, option ->

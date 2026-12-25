@@ -41,6 +41,7 @@ import app.quran.mushaf.design.IconButtonStyle
 import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.PillShape
 import app.quran.mushaf.design.QuranText
+import app.quran.mushaf.design.Radius
 import app.quran.mushaf.design.SelectField
 import app.quran.mushaf.design.Sheet
 import app.quran.mushaf.design.Size
@@ -152,7 +153,7 @@ private fun ReadingCard(reading: Reading, mine: Boolean, riwayah: Riwayah, word:
     val overlays = overlays
     val later = str(Res.string.sound_later)
     val reader = Readers.first { riwayah in it.riwayat }.name
-    Column(Modifier.fillMaxWidth().background(if (mine) colors.surfaceMuted else colors.surfaceSoft, RoundedCornerShape(26.dp)).padding(Space.s16)) {
+    Column(Modifier.fillMaxWidth().background(if (mine) colors.surfaceMuted else colors.surfaceSoft, RoundedCornerShape(Radius.r24)).padding(Space.s16)) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s12), verticalAlignment = Alignment.CenterVertically) {
             IconButton(Res.drawable.icon_play_bold, str(Res.string.listen_to, reading.name), { overlays.say(later) }, style = if (mine) IconButtonStyle.Primary else IconButtonStyle.Track, iconSize = 22.dp)
             Column(Modifier.weight(1f)) {

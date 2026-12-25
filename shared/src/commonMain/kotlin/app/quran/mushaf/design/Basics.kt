@@ -4,14 +4,17 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -96,9 +99,24 @@ fun Divider(modifier: Modifier = Modifier, color: Color = colors.borderDefault) 
 fun Modifier.press(shape: Shape? = null, label: String? = null, enabled: Boolean = true, role: Role = Role.Button, onClick: () -> Unit): Modifier =
     (if (shape == null) this else clip(shape)).clickable(enabled, onClickLabel = label, role = role, onClick = onClick)
 
+/** The body of a card. One that is [floating] lies over the page, so it keeps its shadow in the dark. */
 @Composable
-fun Modifier.card(shape: Shape = CardShape, color: Color = colors.surfaceCard): Modifier =
-    dropShadow(shape, LocalShadows.current.card).clip(shape).background(color)
+fun Modifier.card(shape: Shape = CardShape, color: Color = colors.surfaceCard, floating: Boolean = false): Modifier {
+    val shadow = if (floating) LocalShadows.current.card else LocalShadows.current.resting
+    return (if (shadow == null) this else dropShadow(shape, shadow)).clip(shape).background(color)
+}
+
+/** The ornament in the top left corner of a dark card or header. It keeps its size and never follows the direction of the text. */
+@Composable
+fun BoxScope.Ornament(drawing: DrawableResource, width: Dp, height: Dp) {
+    val dark = colors === DarkColors
+    Image(
+        painterResource(drawing), null,
+        Modifier.matchParentSize().wrapContentSize(AbsoluteAlignment.TopLeft, unbounded = true).size(width, height),
+        alpha = if (dark) 0.45f else 0.5f,
+        colorFilter = if (dark) ColorFilter.tint(Color(0xFFA4AAFF)) else null,
+    )
+}
 
 @Composable
 fun Dot(size: Dp, color: Color, modifier: Modifier = Modifier) = Box(modifier.size(size).background(color, PillShape), Alignment.Center) {}

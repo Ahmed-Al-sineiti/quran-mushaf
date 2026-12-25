@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import app.quran.mushaf.data.Ayah
 import app.quran.mushaf.data.Difference
 import app.quran.mushaf.data.Riwayah
@@ -63,7 +64,7 @@ fun CompareSheet(user: UserData, ayah: Ayah?, ayat: List<Ayah>, onAll: () -> Uni
             }
             if (i < 4) Divider()
         }
-        Button(str(Res.string.all_riwayat), onAll, Modifier.padding(top = Space.s8).fillMaxWidth(), ButtonStyle.Soft, ButtonSize.M)
+        Button(str(Res.string.all_riwayat), onAll, Modifier.padding(top = Space.s8).fillMaxWidth().heightIn(min = 52.dp), ButtonStyle.Soft, ButtonSize.M)
     }
 }
 

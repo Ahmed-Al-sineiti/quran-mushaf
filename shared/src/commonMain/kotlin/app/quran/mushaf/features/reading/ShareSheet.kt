@@ -70,14 +70,14 @@ fun ShareSheet(verse: Verse, riwayah: Riwayah, onShare: (String) -> Unit) {
         Tabs(listOf(str(Res.string.image), str(Res.string.text)), if (asText) 1 else 0, { asText = it == 1 }, Modifier.padding(bottom = Space.s14))
         if (asText) {
             Column(Modifier.fillMaxWidth().background(colors.surfaceSoft, RoundedCornerShape(Radius.r24)).padding(Space.s20)) {
-                QuranText(verse.text, 24.sp)
+                QuranText(verse.numbered, 24.sp)
                 Label(place, type.bodyS, colors.textSecondary, Modifier.padding(top = Space.s12))
             }
         } else {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.r24)).heightIn(min = 348.dp), Alignment.Center) {
                 Image(painterResource(Res.drawable.sky), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
                 Column(Modifier.padding(horizontal = Space.s22, vertical = Space.s24), Arrangement.spacedBy(Space.s12), Alignment.CenterHorizontally) {
-                    QuranText(verse.text, 26.sp, colors.textOnHero, align = TextAlign.Center)
+                    QuranText(verse.numbered, 26.sp, colors.textOnHero, align = TextAlign.Center)
                     Label(place, type.bodyS, colors.textGold)
                     Image(painterResource(Res.drawable.mushaf_name), null, Modifier.padding(top = Space.s16).width(92.dp), contentScale = ContentScale.FillWidth, colorFilter = ColorFilter.tint(colors.textOnHero))
                 }

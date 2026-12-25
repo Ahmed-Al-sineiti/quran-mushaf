@@ -118,6 +118,7 @@
     <string name="number_nothing">لا توجد صفحة ولا آية بهذا الرقم</string>
     <string name="juz_number">الجزء %1$s</string>
     <string name="surah_number">رقمها %1$s · صفحة %2$s</string>
+    <string name="ayah_in_count">الآية %1$s في عدّه</string>
     <string name="ayah_number">الآية %1$s</string>
     <string name="name_page">%1$s · صفحة %2$s</string>
     <string name="surah">سورة</string>
@@ -220,7 +221,7 @@
     <string name="compare_later">فروق هذه الصفحة تظهر هنا عندما يُضاف جدول القراءات. جرّب صفحة ١ أو صفحة ٣.</string>
     <string name="compare_no_words">لا كلمات مختلفة في هذه الصفحة بين الروايتين.</string>
     <string name="compare_no_sound">أصول نطق هذه الرواية تظهر هنا عندما يُضاف جدول القراءات.</string>
-    <string name="compare_words">%1$s تتغيّر حروفها أو حركاتها</string>
+    <string name="compare_words">تتغيّر حروفها أو حركاتها|تتغيّر حروفهما أو حركاتهما|تتغيّر حروفها أو حركاتها|تتغيّر حروفها أو حركاتها</string>
     <string name="compare_sound">الكلمة نفسها، لكن %1$s ينطقها بطريقة أخرى:</string>
     <string name="difference_previous">الفرق السابق</string>
     <string name="word_differs">كلمة مختلفة</string>

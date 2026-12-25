@@ -80,8 +80,8 @@ fun FirstRiwayahScreen(user: UserData, onBack: () -> Unit, onDone: () -> Unit) {
                     Modifier.align(Alignment.CenterHorizontally).press(PillShape) { overlays.open { RiwayatSheet(user.riwayah) { user.riwayah = it } } }.heightIn(min = Size.s48).padding(horizontal = Space.s20),
                     Arrangement.spacedBy(Space.s6), Alignment.CenterVertically,
                 ) {
-                    Label(str(Res.string.more_riwayat), type.titleS)
-                    Icon(Res.drawable.icon_alt_arrow_down_linear, 18.dp)
+                    Label(str(Res.string.more_riwayat), type.titleS, colors.textOnHighlight)
+                    Icon(Res.drawable.icon_alt_arrow_down_linear, 18.dp, colors.textOnHighlight)
                 }
                 Label(str(Res.string.app_language), type.bodyS, colors.textSecondary, Modifier.padding(start = Space.s20, top = Space.s16, bottom = Space.s8))
                 Tabs(AppLanguage.entries.map { it.label }, user.language.ordinal, { user.language = AppLanguage.entries[it] }, raised = true)

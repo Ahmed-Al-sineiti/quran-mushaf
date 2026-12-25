@@ -69,10 +69,10 @@ import app.quran.mushaf.resources.today_n
 @Composable
 fun PlanScreen(plan: Plan, today: Day, onBack: () -> Unit, onOptions: () -> Unit, onEdit: () -> Unit) {
     Column(Modifier.fillMaxSize().background(colors.background), horizontalAlignment = Alignment.CenterHorizontally) {
-        PlanTop(Res.drawable.ornament_page) {
+        PlanTop(Res.drawable.ornament_page, 372.dp) {
             Row(Modifier.fillMaxWidth().heightIn(min = Size.s52), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                IconButton(Res.drawable.icon_arrow_right_linear, str(Res.string.back), onBack, style = IconButtonStyle.Glass)
-                IconButton(Res.drawable.icon_menu_dots_bold, str(Res.string.plan_options), onOptions, style = IconButtonStyle.Glass)
+                IconButton(Res.drawable.icon_arrow_right_linear, str(Res.string.back), onBack, style = IconButtonStyle.HeroSoft)
+                IconButton(Res.drawable.icon_menu_dots_bold, str(Res.string.plan_options), onOptions, style = IconButtonStyle.HeroSoft)
             }
             Column(Modifier.padding(start = Space.s8, end = Space.s8, top = Space.s12, bottom = Space.s24)) {
                 PlanName(plan, 44.sp, colors.textOnHero)

@@ -16,6 +16,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.quran.mushaf.data.Day
@@ -56,11 +58,13 @@ internal fun CalendarSheet(plans: List<Plan>, today: Day, chosen: Day, onChoose:
     val first = dayOf(year, number, 1)
     val shown = monthName(number) + if (year != today.date.year) " " + year.arabic() else ""
     val active = plans.filter { !it.paused }
-    Sheet(shown) {
-        Row(Modifier.fillMaxWidth().padding(bottom = Space.s6), Arrangement.SpaceBetween) {
+    Sheet(shown, header = {
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             IconButton(Res.drawable.icon_alt_arrow_right_linear, str(Res.string.month_previous), { month-- }, style = IconButtonStyle.Soft, size = Size.s44, iconSize = 20.dp)
+            Label(shown, type.headingM, modifier = Modifier.semantics { heading() })
             IconButton(Res.drawable.icon_alt_arrow_left_linear, str(Res.string.month_next), { month++ }, style = IconButtonStyle.Soft, size = Size.s44, iconSize = 20.dp)
         }
+    }) {
         Row { WeekLetters.forEach { Label(it, type.bodyS, colors.textSecondary, Modifier.weight(1f), TextAlign.Center) } }
         val days = List(first.weekday) { null } + (0 until monthLength(year, number)).map { first + it }
         days.chunked(7).forEach { week ->
@@ -71,8 +75,8 @@ internal fun CalendarSheet(plans: List<Plan>, today: Day, chosen: Day, onChoose:
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = Space.s14), Arrangement.spacedBy(Space.s22, Alignment.CenterHorizontally)) {
-            Legend(colors.actionPrimary, str(Res.string.day_done))
-            Legend(colors.borderStrong, str(Res.string.day_coming))
+            Legend(colors.actionBrand, str(Res.string.day_done))
+            Legend(colors.surfaceTrack, str(Res.string.day_coming))
             Legend(colors.actionAccent, str(Res.string.today))
         }
     }
@@ -87,7 +91,7 @@ private fun DayCell(day: Day, plans: List<Plan>, today: Day, onClick: () -> Unit
     val now = day == today
     Box(Modifier.size(Size.s40).press(PillShape, day.dayAndMonth(), onClick = onClick).background(if (now) colors.actionAccent else Color.Transparent), Alignment.Center) {
         Label(day.date.day.arabic(), if (done || now) type.titleM else type.bodyL, if (now) colors.textOnGold else if (done || coming) colors.textPrimary else colors.textSecondary)
-        if (!now && (done || coming)) Dot(6.dp, if (done) colors.actionPrimary else colors.borderStrong, Modifier.align(Alignment.BottomCenter).padding(bottom = Space.s2))
+        if (!now && (done || coming)) Dot(6.dp, if (done) colors.actionBrand else colors.surfaceTrack, Modifier.align(Alignment.BottomCenter).padding(bottom = Space.s2))
     }
 }
 

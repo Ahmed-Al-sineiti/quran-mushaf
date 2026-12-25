@@ -81,8 +81,8 @@ fun SupportScreen(onBack: () -> Unit) {
             topics.forEachIndexed { i, name ->
                 val on = i == topic
                 Box(
-                    Modifier.clip(PillShape).background(if (on) colors.actionPrimary else colors.surfaceSoft).selectable(on, role = Role.RadioButton) { topic = i }.heightIn(min = Size.s44).padding(horizontal = Space.s16), Alignment.Center,
-                ) { Label(name, if (on) type.titleS else type.labelM, if (on) colors.textOnPrimary else colors.textPrimary) }
+                    Modifier.clip(PillShape).background(if (on) colors.actionPrimary else colors.surfaceMuted).selectable(on, role = Role.RadioButton) { topic = i }.heightIn(min = Size.s44).padding(horizontal = Space.s16), Alignment.Center,
+                ) { Label(name, if (on) type.titleS else type.titleS, if (on) colors.textOnPrimary else colors.textPrimary) }
             }
         }
         Question(str(Res.string.support_what))

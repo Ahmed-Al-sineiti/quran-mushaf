@@ -35,8 +35,11 @@ fun Riwayah.megabytes(): Int = if (this == Riwayah.Hafs) 23 else if (this == Riw
 /** The table of differing words, ticket 305. Each word is found in the text by its letters, not written here. */
 class Reading(val name: String, val note: String, val readers: List<String>)
 
-/** [index] tells which word of the ayah it is, when another one has the same letters. */
-class Difference(val ayah: Ayah, val letters: String, val inWriting: Boolean, val readings: List<Reading>, val summary: String, val index: Int? = null) {
+/**
+ * [index] tells which word of the ayah it is, when another one has the same letters.
+ * A difference in sound follows a [rule] and comes a number of [times] in the page.
+ */
+class Difference(val ayah: Ayah, val letters: String, val inWriting: Boolean, val readings: List<Reading>, val summary: String, val index: Int? = null, val rule: String? = null, val times: Int = 1) {
     fun isWord(text: String, at: Int) = letters(text) == letters && (index == null || index == at)
     fun isWord(word: Word) = word.ayah == ayah && isWord(word.text, word.index)
 }
@@ -91,9 +94,33 @@ fun String.wordOf(difference: Difference): String? = split(' ').filterIndexed { 
 
 fun differences(ayah: Ayah): List<Difference> = Differences.filter { it.ayah == ayah }
 
+/** What Warsh reads in his own way on page 3. An example like the rest, with the words of the design. */
+val SoundRules = listOf(
+    soundRule(Ayah(2, 6), "يومنون", "لا ينطق الهمزة الساكنة", 3),
+    soundRule(Ayah(2, 11), "الارض", "ينقل حركة الهمزة إلى ما قبلها", 4),
+    soundRule(Ayah(2, 6), "عليهم", "يصل الميم بواو قبل الهمزة", 4),
+    soundRule(Ayah(2, 7), "ابصرهم", "يميل الألف قليلًا نحو الياء", 2),
+)
+
+private fun soundRule(ayah: Ayah, letters: String, rule: String, times: Int) = Difference(
+    ayah, letters, false,
+    listOf(
+        Reading(rule, "", listOf("نافع (ورش)")),
+        Reading("كما هي", "", Kufans + listOf("نافع (قالون)", "ابن كثير", "أبو عمرو", "ابن عامر", "أبو جعفر", "يعقوب")),
+    ),
+    rule, rule = rule, times = times,
+)
+
+/** The number of an ayah in the count of a riwayah, or null when the app does not know it yet. */
+fun Ayah.numberIn(riwayah: Riwayah): Int? = when {
+    Readers.first { riwayah in it.riwayat }.name in Kufans -> number
+    riwayah.reader == "نافع" && surah == 2 && number in 2..11 -> number - 1
+    else -> null
+}
+
 fun differences(page: MushafPage): List<Difference> {
     val ayat = page.lines.filterIsInstance<PageLine.Words>().flatMap { line -> line.words.map { it.ayah } }.toSet()
-    return Differences.filter { it.ayah in ayat }
+    return (Differences + SoundRules).filter { it.ayah in ayat }
 }
 
 /** The way this riwayah reads the word. */

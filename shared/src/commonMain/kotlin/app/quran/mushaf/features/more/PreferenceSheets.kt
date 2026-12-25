@@ -58,7 +58,7 @@ internal fun TafsirSize.label(): String = when (this) {
 /** B22 */
 @Composable
 fun TafsirSizeSheet(user: UserData) = Sheet(str(Res.string.tafsir_size)) {
-    Box(Modifier.fillMaxWidth().height(232.dp).clip(RoundedCornerShape(26.dp)).background(colors.surfaceSoft).padding(horizontal = Space.s18, vertical = Space.s12)) {
+    Box(Modifier.fillMaxWidth().height(232.dp).clip(RoundedCornerShape(Radius.r24)).background(colors.surfaceSoft).padding(horizontal = Space.s18, vertical = Space.s12)) {
         Label(TAFSIR_SAMPLE, tafsirStyle(user.tafsirSize))
     }
     Row(Modifier.padding(top = Space.s14).selectableGroup(), Arrangement.spacedBy(Space.s8)) {

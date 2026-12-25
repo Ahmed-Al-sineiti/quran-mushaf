@@ -8,11 +8,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -45,18 +55,38 @@ fun QuranText(
     marked: Set<Int> = emptySet(),
     markFill: Color = colors.actionHighlight,
     markText: Color = colors.textOnHighlight,
-) = BasicText(
+    markPadding: Dp = 5.dp,
+) {
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val ranges = remember(text, marked) { if (marked.isEmpty()) emptyList() else wordRanges(text).filterIndexed { i, _ -> i in marked } }
+    BasicText(
     if (marked.isEmpty()) AnnotatedString(text) else buildAnnotatedString {
         text.split(' ').forEachIndexed { i, word ->
             if (i > 0) append(' ')
-            if (i in marked) withStyle(SpanStyle(background = markFill, color = markText)) { append(word) } else append(word)
+            if (i in marked) withStyle(SpanStyle(color = markText)) { append(word) } else append(word)
         }
     },
-    modifier,
-    TextStyle(color, size, fontFamily = FontFamily(Font(Res.font.quran_hafs)), lineHeight = size * 1.9f, textAlign = align),
+    if (ranges.isEmpty()) modifier else modifier.drawBehind { layout?.let { highlight(it, ranges, markFill, markPadding.toPx(), size.toPx() * 1.5f) } },
+    TextStyle(color, size, fontFamily = FontFamily(Font(Res.font.quran_hafs)), lineHeight = size * 1.95f, textAlign = align),
+    onTextLayout = { layout = it },
     overflow = TextOverflow.Ellipsis,
     maxLines = maxLines,
-)
+    )
+}
+
+private fun wordRanges(text: String): List<IntRange> {
+    var at = 0
+    return text.split(' ').map { word -> (at until at + word.length).also { at += word.length + 1 } }
+}
+
+/** A rounded highlight behind each marked word, as in the design. */
+private fun DrawScope.highlight(layout: TextLayoutResult, words: List<IntRange>, fill: Color, side: Float, tall: Float) = words.forEach { word ->
+    if (word.isEmpty() || word.last >= layout.getLineEnd(layout.lineCount - 1, visibleEnd = true)) return@forEach
+    val area = layout.getPathForRange(word.first, word.last + 1).getBounds()
+    val line = layout.getLineForOffset(word.first)
+    val middle = (layout.getLineTop(line) + layout.getLineBottom(line)) / 2
+    drawRoundRect(fill, Offset(area.left - side, middle - tall / 2), Size(area.width + 2 * side, tall), CornerRadius(Radius.r12.toPx()))
+}
 
 /** Holds the place of a text that is not in the app yet, such as a tafsir or another riwayah. */
 @Composable

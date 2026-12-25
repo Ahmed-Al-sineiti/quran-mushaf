@@ -48,6 +48,10 @@ class PageMarks(
     val playing: Ayah? = null,
     val bookmarked: Set<Ayah> = emptySet(),
     val differs: (Word) -> Boolean = { false },
+    /** Words that differ in sound only. */
+    val sounds: (Word) -> Boolean = { false },
+    /** Words with a highlight of their own. */
+    val lit: (Word) -> Boolean = { false },
     val hidden: (Word) -> Boolean = { false },
 )
 
@@ -84,20 +88,29 @@ fun PageView(page: MushafPage, marks: PageMarks, modifier: Modifier = Modifier, 
                 drawText(text, topLeft = Offset(area.center.x - text.size.width / 2, area.center.y - text.size.height / 2))
             }
             layout.basmalahs.forEach { drawRoundRect(c.surfaceTrack, Offset(it.left, it.center.y - bar / 2), GeometrySize(it.width, bar), CornerRadius(bar / 2)) }
+            layout.words.filter { it.word.ayah == marks.selected }.groupBy { it.area.top }.values.forEach { row ->
+                val left = row.minOf { it.area.left }
+                drawRoundRect(c.actionHighlight, Offset(left, row[0].area.top + layout.line * 0.03f), GeometrySize(row.maxOf { it.area.right } - left, layout.line * 0.94f), CornerRadius(12.dp.toPx()))
+            }
             layout.words.forEach { box ->
                 val ayah = box.word.ayah
                 val chosen = ayah == marks.selected
-                if (chosen) drawRect(c.actionHighlight, Offset(box.area.left - 2f, box.area.top + layout.line * 0.12f), GeometrySize(box.area.width + 4f, layout.line * 0.76f))
-                if (!marks.hidden(box.word)) {
+                val lit = marks.lit(box.word)
+                if (lit) drawRoundRect(c.actionHighlight, Offset(box.area.left, box.area.top + layout.line * 0.05f), GeometrySize(box.area.width, layout.line * 0.9f), CornerRadius(12.dp.toPx()))
+                val free = if (box.end != null) layout.line * 0.72f else 0f
+                if (marks.hidden(box.word)) {
+                    val tall = layout.line * 0.63f
+                    drawRoundRect(c.surfaceMuted, Offset(box.area.left + free + 2.dp.toPx(), box.area.center.y - tall / 2), GeometrySize((box.area.width - free - 4.dp.toPx()).coerceAtLeast(tall / 2), tall), CornerRadius(8.dp.toPx()))
+                } else {
                     val color = when {
+                        lit || chosen || ayah == marks.playing -> c.textOnHighlight
+                        marks.playing != null -> c.textDimmed.copy(alpha = 0.3f)
                         marks.differs(box.word) -> c.textQiraah
-                        chosen || ayah == marks.playing -> c.textPrimary
-                        marks.playing != null -> c.surfaceTrack
+                        marks.sounds(box.word) -> c.textPronunciation
                         else -> c.textDimmed.copy(alpha = 0.42f)
                     }
-                    val end = box.end
                     val right = box.area.right
-                    val left = if (end != null) box.area.left + layout.line * 0.72f else box.area.left
+                    val left = box.area.left + free
                     val gap = layout.line * 0.08f
                     drawRoundRect(color, Offset(left + gap, box.area.center.y - bar / 2), GeometrySize((right - left - 2 * gap).coerceAtLeast(bar), bar), CornerRadius(bar / 2))
                 }

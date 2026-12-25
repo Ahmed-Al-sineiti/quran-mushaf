@@ -128,6 +128,7 @@ Names are those of the Figma page Design System, which has 48 component sets. Th
 - Live from the internet: recitation that is not downloaded, and riwayah samples
 - The number of an ayah differs between riwayat (Hafs 10 is Warsh 9), so a saved ayah must record the count it belongs to
 - Sizes written in Figma are examples. The app shows the real ones
+- Dark is not light with other colours: in dark, cards that lie on the page have no shadow, the ornament has its own tint, and done marks are violet, not gold. Every screen is compared with its frame in both modes
 
 ## 5. Code
 Two Gradle modules, as planned. A folder appears with its first file.
@@ -213,7 +214,7 @@ Ahmed asked for the inside of every screen first, and the real content last (25 
 | Part | Now | Replaced in |
 |---|---|---|
 | Mushaf page | Bars in the place of the words, from the real Hafs text, in `mushaf/PageView.kt` | 301 |
-| Coloured words and their readings | A few words of pages 1 and 3, `data/Samples.kt` | 102, 503 |
+| Coloured words, words that only sound different, and their readings | A few words of pages 1 and 3, `data/Samples.kt`. Where the text of the other riwayah would stand, a bar is drawn | 102, 503 |
 | Text of another riwayah, and of a tafsir | Grey lines and a sentence that says it comes later | 102, 105 |
 | Recitation and samples | Time moves, nothing is heard, `audio/Recitation.kt` | 601 |
 | Downloads | A progress that moves by itself. Sizes are examples | 401 |

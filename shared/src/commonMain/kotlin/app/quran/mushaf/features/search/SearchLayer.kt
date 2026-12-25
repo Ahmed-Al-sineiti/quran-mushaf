@@ -106,7 +106,7 @@ fun SearchLayer(state: SearchState, user: UserData, text: MushafText?, onOpen: (
                 SearchField(state.query, { state.query = it }, str(Res.string.search_hint), Modifier.weight(1f), Modifier.focusRequester(focus))
                 IconButton(Res.drawable.icon_close_linear, str(Res.string.search_close), state::close)
             }
-            LazyColumn(Modifier.fillMaxWidth().padding(bottom = Space.s10).clip(CardShape).background(colors.surfaceCard).pointerInput(Unit) { detectTapGestures {} }, contentPadding = PaddingValues(horizontal = Space.s18, vertical = Space.s8)) {
+            LazyColumn(Modifier.fillMaxWidth().padding(bottom = Space.s10).clip(CardShape).background(colors.surfaceSheet).pointerInput(Unit) { detectTapGestures {} }, contentPadding = PaddingValues(horizontal = Space.s18, vertical = Space.s8)) {
                 when (val found = results) {
                     Results.Recent -> recent(user, state, ::go)
                     is Results.Number -> number(found.value, user.page, ::go)

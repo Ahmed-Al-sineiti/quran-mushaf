@@ -3,11 +3,11 @@ package app.quran.mushaf.design
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,7 +97,7 @@ fun OverlayHost(state: Overlays) {
 @Composable
 private fun Toast(text: String, action: String?, modifier: Modifier, onAction: () -> Unit) {
     Row(
-        modifier.card(PillShape, colors.surfaceToast).heightIn(min = Size.s48).padding(start = Space.s18, end = if (action == null) Space.s18 else Space.s8, top = Space.s6, bottom = Space.s6),
+        modifier.card(RoundedCornerShape(Radius.r24), colors.surfaceToast, floating = true).heightIn(min = Size.s48).padding(start = Space.s18, end = if (action == null) Space.s18 else Space.s8, top = Space.s6, bottom = Space.s6),
         Arrangement.spacedBy(Space.s16),
         Alignment.CenterVertically,
     ) {
@@ -108,7 +108,7 @@ private fun Toast(text: String, action: String?, modifier: Modifier, onAction: (
 
 private val SheetShape = RoundedCornerShape(topStart = Radius.r32, topEnd = Radius.r32)
 
-/** Bottom sheet in Figma: handle, header, content that scrolls when it is long, and a [footer] that does not. */
+/** Bottom sheet in Figma: handle, header, content that scrolls when it is long, and a [footer] that does not. A [header] takes the place of the usual one. */
 @Composable
 fun Sheet(
     title: String,
@@ -116,6 +116,7 @@ fun Sheet(
     isStep: Boolean = false,
     onClose: (() -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
+    header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val overlays = overlays
@@ -140,7 +141,8 @@ fun Sheet(
         val drag = rememberDraggableState { dragged = (dragged + it).coerceAtLeast(0f) }
         Column(Modifier.draggable(drag, Orientation.Vertical, onDragStopped = { velocity -> if (dragged > 240f || velocity > 1500f) close() else dragged = 0f })) {
             Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).background(colors.surfaceTrack, PillShape))
-            Row(Modifier.fillMaxWidth().padding(top = Space.s10), Arrangement.spacedBy(Space.s12), Alignment.CenterVertically) {
+            if (header != null) Box(Modifier.padding(top = Space.s10)) { header() }
+            else Row(Modifier.fillMaxWidth().padding(top = Space.s10), Arrangement.spacedBy(Space.s12), Alignment.CenterVertically) {
                 if (isStep) IconButton(Res.drawable.icon_arrow_right_linear, str(Res.string.back), close, style = IconButtonStyle.Soft, size = Size.s44)
                 Column(Modifier.weight(1f)) {
                     Label(title, type.headingM, modifier = Modifier.semantics { heading() })

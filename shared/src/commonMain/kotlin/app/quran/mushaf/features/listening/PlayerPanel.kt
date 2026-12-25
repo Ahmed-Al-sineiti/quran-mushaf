@@ -57,7 +57,7 @@ private val Wave = listOf(6, 12, 6, 14, 13, 19, 15, 9, 7, 10, 20, 8, 18, 6, 8, 9
 fun PlayerPanel(recitation: Recitation, user: UserData, modifier: Modifier, onSettings: () -> Unit) {
     val ayah = recitation.ayah ?: return
     val reciter = Reciters.first { it.id == user.reciter }
-    Column(modifier.fillMaxWidth().card(RoundedCornerShape(Radius.r32)).padding(start = Space.s14, end = Space.s14, top = Space.s12, bottom = Space.s14)) {
+    Column(modifier.fillMaxWidth().card(RoundedCornerShape(Radius.r32), floating = true).padding(start = Space.s14, end = Space.s14, top = Space.s12, bottom = Space.s14)) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s12), verticalAlignment = Alignment.CenterVertically) {
             IconButton(if (recitation.playing) Res.drawable.icon_pause_bold else Res.drawable.icon_play_bold, if (recitation.playing) str(Res.string.pause) else str(Res.string.play), recitation::toggle, style = IconButtonStyle.Primary, size = Size.s56, iconSize = 26.dp)
             Column(Modifier.weight(1f)) {

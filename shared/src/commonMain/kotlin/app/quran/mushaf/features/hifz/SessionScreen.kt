@@ -7,6 +7,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -53,6 +54,7 @@ import app.quran.mushaf.design.IconButton
 import app.quran.mushaf.design.IconButtonStyle
 import app.quran.mushaf.design.Label
 import app.quran.mushaf.design.MaxWidth
+import app.quran.mushaf.design.PillShape
 import app.quran.mushaf.design.QuranText
 import app.quran.mushaf.design.Radius
 import app.quran.mushaf.design.Sheet
@@ -143,7 +145,7 @@ fun SessionScreen(plan: Plan, portion: Portion, review: Boolean, text: MushafTex
         if (content != null) {
             val uncovered = state.uncovered
             PageView(
-                content, remember(content, uncovered, state.phase, state.helped, state.from) { PageMarks(hidden = state::isHidden) },
+                content, remember(content, uncovered, state.phase, state.helped, state.from) { PageMarks(lit = state::isLit, hidden = state::isHidden) },
                 Modifier.weight(1f).widthIn(max = MaxWidth).fillMaxWidth().padding(horizontal = Space.s16, vertical = Space.s10),
                 onAnyWord = { if (state.alone) state.touch(it) },
             )
@@ -171,7 +173,7 @@ private fun SessionHeader(plan: Plan, page: Int, review: Boolean, onClose: () ->
         Label(kind + " · " + str(Res.string.page_number, page.arabic()), type.captionM, colors.textSecondary)
     }
     IconButton(Res.drawable.icon_close_linear, str(Res.string.session_end), onClose, Modifier.align(Alignment.CenterStart), IconButtonStyle.Ghost)
-    Button(str(Res.string.portion_finish), onDone, Modifier.align(Alignment.CenterEnd), ButtonStyle.Secondary, ButtonSize.S)
+    Button(str(Res.string.portion_finish), onDone, Modifier.align(Alignment.CenterEnd), ButtonStyle.Secondary, ButtonSize.S, textStyle = type.titleXs)
 }
 
 @Composable
@@ -199,7 +201,7 @@ private fun Controls(title: String, strong: Boolean, content: @Composable RowSco
 @Composable
 private fun ReadyControls(ayah: Ayah?, onOther: () -> Unit, onStart: () -> Unit, onOpen: () -> Unit) = Controls(str(Res.string.session_ready, ayah?.number?.arabic().orEmpty()), true) {
     SideButton(Res.drawable.icon_list_linear, str(Res.string.ayah_other), onOther)
-    IconButton(Res.drawable.icon_microphone_3_bold, str(Res.string.start), onStart, style = IconButtonStyle.Primary, size = Size.s76, iconSize = 32.dp)
+    IconButton(Res.drawable.icon_microphone_3_bold, str(Res.string.start), onStart, Modifier.border(8.dp, colors.surfaceMuted, PillShape), IconButtonStyle.Primary, Size.s76, iconSize = 32.dp)
     SideButton(Res.drawable.icon_notebook_2_linear, str(Res.string.mushaf_open), onOpen)
 }
 
@@ -209,7 +211,7 @@ private fun LiveControls(state: SessionState, onToggle: () -> Unit) {
     Controls(if (live) str(Res.string.listening_now) else if (state.alone) str(Res.string.touch_words) else str(Res.string.session_paused), false) {
         SideButton(Res.drawable.icon_eye_linear, str(Res.string.show_word), state::showWord)
         Wave(live)
-        IconButton(if (live) Res.drawable.icon_pause_bold else Res.drawable.icon_microphone_3_bold, if (live) str(Res.string.pause) else str(Res.string.start), onToggle, style = IconButtonStyle.Primary, size = Size.s76, iconSize = 32.dp)
+        IconButton(if (live) Res.drawable.icon_pause_bold else Res.drawable.icon_microphone_3_bold, if (live) str(Res.string.pause) else str(Res.string.start), onToggle, Modifier.border(8.dp, colors.surfaceMuted, PillShape), IconButtonStyle.Primary, Size.s76, iconSize = 32.dp)
         Wave(live)
         SideButton(Res.drawable.icon_eye_scan_linear, str(Res.string.show_ayah), state::showAyah)
     }
@@ -232,7 +234,7 @@ private fun Wave(live: Boolean) {
 
 /** F50. How the page went. */
 @Composable
-private fun ResultPanel(state: SessionState, onDone: () -> Unit) = Column(Modifier.widthIn(max = MaxWidth).fillMaxWidth().card(RoundedCornerShape(topStart = Radius.r32, topEnd = Radius.r32)).bottomInset().padding(start = Space.s20, end = Space.s20, top = Space.s18, bottom = Space.s24)) {
+private fun ResultPanel(state: SessionState, onDone: () -> Unit) = Column(Modifier.widthIn(max = MaxWidth).fillMaxWidth().card(RoundedCornerShape(topStart = Radius.r32, topEnd = Radius.r32), colors.surfaceSheet, floating = true).bottomInset().padding(start = Space.s20, end = Space.s20, top = Space.s18, bottom = Space.s24)) {
     Row(Modifier.fillMaxWidth().padding(start = Space.s4, end = Space.s4, bottom = Space.s14), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         val title = if (state.alone) str(Res.string.page_done) else if (state.helped == 0) str(Res.string.page_perfect) else str(Res.string.stumbled, count(Res.string.count_words_in, state.helped))
         Label(title, type.headingS)

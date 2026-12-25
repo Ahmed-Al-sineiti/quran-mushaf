@@ -8,6 +8,7 @@ import app.quran.mushaf.data.MUSHAF_PAGES
 import app.quran.mushaf.data.MushafText
 import app.quran.mushaf.data.PageLine
 import app.quran.mushaf.data.SearchIndex
+import app.quran.mushaf.data.SoundRules
 import app.quran.mushaf.data.Surahs
 import app.quran.mushaf.data.dayOf
 import app.quran.mushaf.data.letters
@@ -59,7 +60,7 @@ class DataTest {
         assertEquals(6236, words.count { it.ends })
     }
 
-    @Test fun everyDifferenceIsOneWordOfItsAyah() = Differences.forEach { difference ->
+    @Test fun everyDifferenceIsOneWordOfItsAyah() = (Differences + SoundRules).forEach { difference ->
         val words = text.verse(difference.ayah).text.split(' ')
         assertEquals(1, words.indices.count { difference.isWord(words[it], it) }, "${difference.ayah} ${difference.letters}")
         assertTrue(text.verse(difference.ayah).text.wordOf(difference) in words)

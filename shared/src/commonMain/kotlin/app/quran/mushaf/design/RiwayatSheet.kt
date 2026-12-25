@@ -23,8 +23,8 @@ fun RiwayatSheet(chosen: Riwayah?, onChoose: (Riwayah) -> Unit) {
             Row(Modifier.heightIn(min = 58.dp), Arrangement.spacedBy(Space.s8), Alignment.CenterVertically) {
                 Label(reader.name, type.titleM, modifier = Modifier.width(100.dp))
                 reader.riwayat.forEach { riwayah ->
-                    val style = if (riwayah == chosen) ButtonStyle.Primary else ButtonStyle.Soft
-                    Button(riwayah.short, { overlays.close(); onChoose(riwayah) }, Modifier.weight(1f).padding(vertical = Space.s6), style, ButtonSize.S)
+                    val style = if (riwayah == chosen) ButtonStyle.Primary else ButtonStyle.Secondary
+                    Button(riwayah.short, { overlays.close(); onChoose(riwayah) }, Modifier.weight(1f).padding(vertical = Space.s6), style, ButtonSize.S, textStyle = if (riwayah == chosen) type.titleS else type.labelM)
                 }
             }
             if (i < Readers.lastIndex) Divider()
