@@ -65,6 +65,7 @@ class Overlays {
     fun close() { sheets.removeLastOrNull() }
     fun closeAll() = sheets.clear()
     fun say(text: String, action: String? = null, onAction: () -> Unit = {}) { message = Message(text, action, onAction) }
+    fun hush() { message = null }
 }
 
 val LocalOverlays = compositionLocalOf<Overlays> { error("No overlays here") }

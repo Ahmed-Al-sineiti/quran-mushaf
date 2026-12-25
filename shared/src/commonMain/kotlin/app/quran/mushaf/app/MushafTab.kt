@@ -54,10 +54,13 @@ internal fun MushafTab(app: AppState) {
         val ayah = recitation.ayah ?: return@LaunchedEffect
         app.text?.verse(ayah)?.let { if (it.page != app.user.page) reading.open(it.page) }
     }
+    val showTools = reading.selected == null && recitation.ayah == null
+    // The message stands on the line of the tools, so it leaves with them.
+    LaunchedEffect(showTools) { if (!showTools) app.overlays.hush() }
     MushafScreen(
         reading, app.user, app.text,
         playing = recitation.ayah,
-        showTools = reading.selected == null && recitation.ayah == null,
+        showTools = showTools,
         onIndex = { app.nav.open(Route.Index()) },
         onSearch = { app.search.show() },
         onListen = { app.overlays.open { ListenSheet(app.user.page, app.text) { ayah, start -> app.listen(ayah, start) } } },
