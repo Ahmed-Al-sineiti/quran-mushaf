@@ -5,6 +5,8 @@ One ticket is open at a time. The first digit of a ticket is its phase. Flow num
 
 **A ticket is done when** the screen matches Figma or the difference is accepted, the tests pass, it works offline or says that it needs a connection, size and speed did not get worse without a written reason, and Ahmed has tried it on his phone.
 
+**Order of work (Ahmed, 25 December 2026):** phase 2, then the Hafs page (301), then the rest of phase 3. A data ticket of phase 1 comes just before the first ticket that needs it. The other riwayat are solved after Hafs. **The performance budget** is in [decisions.md](decisions.md#performance).
+
 ## Phases
 | Phase | Name | Ends when |
 |---|---|---|
@@ -27,7 +29,7 @@ After the Android release: the iPhone version, then the 1405 and 1421 editions o
 |---|---|---|
 | 001 | Review the plan and answer the open decisions | Open |
 | 002 | Move the experiment to its own branch and clean `main` | Done with the merge of this change |
-| 003 | Record the technical decisions: language, storage, split of the code | |
+| 003 | Record the technical decisions: language, storage, split of the code | Split done in 201, storage in 205 |
 | 004 | Security document and choice of skills | |
 | 005 | Set up Ahmed's computer and connect his phone | Done, 25 December 2026 |
 
@@ -49,7 +51,7 @@ After the Android release: the iPhone version, then the 1405 and 1421 editions o
 ### 2. App base
 | Ticket | Work |
 |---|---|
-| 201 | Project structure |
+| 201 | Project structure, and the [app map](architecture.md) |
 | 202 | Figma's colours, fonts and sizes, by name |
 | 203 | Small components: buttons, fields, rows |
 | 204 | Blocks: header, navigation bar, bottom sheet |
@@ -59,7 +61,7 @@ After the Android release: the iPhone version, then the 1405 and 1421 editions o
 ### 3. Reading
 | Ticket | Work | Flows |
 |---|---|---|
-| 301 | The mushaf page as designed, with QCF4 | Base of all flows |
+| 301 | The Hafs page with quran-engine: a measured trial first, then coloured, hidden and selected words | Base of all flows |
 | 302 | Welcome screen and first opening | 1 |
 | 303 | Index: surahs, juz, short surahs | 7, 8, 9 |
 | 304 | Ayah tools: copy and share | 28, 29 |

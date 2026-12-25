@@ -2,20 +2,28 @@
 
 A free Quran app with several riwayat, tafsir, recitation and memorization plans. No ads and no server. Reading works offline. Android first, iPhone later.
 
-> [!IMPORTANT]
-> **There is no app to run here yet.** `main` holds the data, the documents and two small tools. The app will be built from this clean start, one ticket at a time.
+> [!NOTE]
+> The app is at its beginning: one screen that shows its name. Screens are added one ticket at a time.
 
-> [!WARNING]
-> **The light font in this repository is not the font of the Hafs page.** `quran_hafs.ttf` (KFGQPC Uthmanic Hafs v3.0) is left from the experiment. The Hafs page will use the Madinah mushaf font, **QCF4**, which arrives in the next ticket.
+## Build
+You need JDK 21 and the Android SDK (platform 37).
+
+```
+.\gradlew.bat testAndroidHostTest assembleRelease
+```
+
+The app is written to `androidApp/build/outputs/apk/release/`. It is signed with a public test key and is not a published version.
 
 ## What is here
 | Path | Content |
 |---|---|
+| `androidApp/` | The Android shell |
+| `shared/` | The app itself, in Kotlin with Compose Multiplatform |
 | `shared/src/commonMain/composeResources/files/mushaf/hafs.txt` | The Hafs text, by page and line |
-| `shared/src/commonMain/composeResources/font/` | Rubik for the interface, and the light Hafs font described above |
+| `shared/src/commonMain/composeResources/font/` | Rubik for the interface, and the light Hafs font (KFGQPC Uthmanic Hafs v3.0), which will not draw the Hafs page |
 | `tools/build_mushaf.py` | Builds the mushaf text files from the published dataset |
-| `tools/measure.sh` | Measures start time, memory and dropped frames of an APK. Needs an app to measure |
-| `docs/` | [Decisions](docs/decisions.md), [roadmap](docs/roadmap.md) and [data sources](docs/data-sources.md) |
+| `tools/measure.sh` | Measures start time and memory of the app on a connected phone |
+| `docs/` | [App map](docs/architecture.md), [decisions](docs/decisions.md), [roadmap](docs/roadmap.md) and [data sources](docs/data-sources.md) |
 
 The rules for working on the project are in [CLAUDE.md](CLAUDE.md).
 

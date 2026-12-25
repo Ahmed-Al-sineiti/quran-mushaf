@@ -1,0 +1,6 @@
+<resources>
+    <!-- The same background as design/Theme.kt, shown before the first frame is drawn. -->
+    <color name="background_top">#FFFFFF</color>
+    <color name="background_middle">#FFFFFF</color>
+    <color name="background_bottom">#F1EDFA</color>
+</resources>

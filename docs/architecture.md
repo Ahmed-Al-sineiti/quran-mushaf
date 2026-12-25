@@ -1,5 +1,5 @@
 # App map
-Last updated: 25 December 2026. Draft, waiting for Ahmed's approval (ticket 201, part 1).
+Last updated: 25 December 2026. Approved by Ahmed (ticket 201).
 
 Taken from the [Figma file](https://www.figma.com/design/izOOoQ6DVwFnlvxFrxVjGS), page Light Mode: 119 frames, 64 flows. Figma has no links between frames, so the flow steps and the target of each button come from the design board. Lines marked **Proposal** are not in the design.
 
