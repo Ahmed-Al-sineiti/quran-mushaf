@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import app.quran.mushaf.data.Downloads
 import app.quran.mushaf.data.Tafsirs
 import app.quran.mushaf.data.UserData
-import app.quran.mushaf.data.megabytes
 import app.quran.mushaf.design.Divider
 import app.quran.mushaf.design.Icon
 import app.quran.mushaf.design.IconButton
@@ -28,6 +27,7 @@ import app.quran.mushaf.design.Size
 import app.quran.mushaf.design.Space
 import app.quran.mushaf.design.arabic
 import app.quran.mushaf.design.colors
+import app.quran.mushaf.design.megabytes
 import app.quran.mushaf.design.overlays
 import app.quran.mushaf.design.press
 import app.quran.mushaf.design.str
@@ -60,7 +60,7 @@ fun TafsirSheet(user: UserData, downloads: Downloads) {
         if (others.isNotEmpty()) SectionTitle(str(Res.string.tafsirs_to_download), Modifier.padding(top = Space.s10))
         others.forEachIndexed { i, tafsir ->
             val progress = downloads.progress(tafsir.id)
-            val note = if (progress != null) str(Res.string.downloading_now, (progress * 100).toInt().arabic()) else str(Res.string.megabytes, tafsir.megabytes.arabic())
+            val note = if (progress != null) str(Res.string.downloading_now, (progress * 100).toInt().arabic()) else str(Res.string.megabytes, megabytes(tafsir.bytes))
             TafsirRow(tafsir.name, note, i == others.lastIndex, { downloads.start(tafsir.id) }) {
                 if (progress != null) ProgressRing(progress, str(Res.string.download_stop)) { downloads.stop(tafsir.id) }
                 else IconButton(Res.drawable.icon_download_minimalistic_linear, str(Res.string.download_name, tafsir.name), { downloads.start(tafsir.id) }, style = IconButtonStyle.Secondary, size = Size.s44)

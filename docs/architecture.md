@@ -187,7 +187,7 @@ The questions below are not decided. The ticket is where the answer becomes nece
 **Conflicts**
 1. **Coloured and hidden words outside Hafs (102). Postponed by Ahmed.** The page files chosen for Warsh, Qalun, Shubah and al-Duri know only the ayah, not the word. To be solved after Hafs.
 2. **The other twelve riwayat (505).** The design lets the user choose any of the 20 to read with. The decision is that only eight have a mushaf. How do the twelve look in B3 and B8?
-3. **Al-Muyassar (105).** The decision is that it comes with the app. In Downloads it has a delete button, and the open tafsir in every example is al-Saadi. Which one opens first?
+3. **Al-Muyassar (105). Decided by Ahmed.** It comes with the app, opens first and has no delete button.
 4. **Downloading several surahs (604).** The decision allows one surah, several, or everything. B13 offers one surah or everything.
 
 **Missing from the design**
@@ -197,7 +197,7 @@ The questions below are not decided. The ticket is where the answer becomes nece
 7. **First opening with a riwayah other than Hafs (302).** It needs a download, and A2 has no download state. What does the user see, and what if there is no connection?
 8. **Microphone in the search fields (306).** It has no flow. Is it voice search, or should it go?
 9. **Two ways to search (306).** The mushaf opens the search layer, and the index opens A5, which no flow uses. Are both wanted?
-10. **Failed downloads (401).** No connection, or no space on the phone, is not drawn for downloads.
+10. **Failed downloads (401).** Not drawn. For now a message says that it stopped and that it will go on from there. No space on the phone gives the same message.
 11. **Changing the riwayah (501).** What happens to bookmarks and hifz plans, whose pages and ayah numbers may differ?
 12. **Leaving the mushaf while listening (601).** The player covers the tabs. Does the sound go on in other screens, and where is the player then?
 13. **A session without the microphone (706).** How does the user move to the next page? And pause leads to the page result in the board: is that intended?
@@ -214,9 +214,9 @@ Ahmed asked for the inside of every screen first, and the real content last (25 
 | Part | Now | Replaced in |
 |---|---|---|
 | Coloured words, words that only sound different, and their readings | A few words of pages 1 and 3, `data/Samples.kt`. Where the text of the other riwayah would stand, a bar is drawn | 102, 503 |
-| Text of another riwayah, and of a tafsir | Grey lines and a sentence that says it comes later | 102, 105 |
+| Text of another riwayah | Grey lines and a sentence that says it comes later | 102 |
 | Recitation and samples | Time moves, nothing is heard, `audio/Recitation.kt` | 601 |
-| Downloads | A progress that moves by itself. Sizes are examples | 401 |
+| Downloads of reciters and riwayat | A progress that moves by itself. Sizes are examples. The tafsirs are real | 501, 604 |
 | Listening to the user in a session | The permission is asked, nothing is recorded, and the words appear by a timer | 709 |
 | Statistics | The numbers of the design, and the screen says so | 801 |
 | Account | The example account of the design | 804 |

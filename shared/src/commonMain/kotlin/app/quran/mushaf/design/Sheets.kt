@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -112,7 +117,8 @@ private fun Toast(text: String, action: String?, onAction: () -> Unit) {
 
 private val SheetShape = RoundedCornerShape(topStart = Radius.r32, topEnd = Radius.r32)
 
-/** Bottom sheet in Figma: handle, header, content that scrolls when it is long, and a [footer] that does not. A [header] takes the place of the usual one. */
+/** Bottom sheet in Figma: handle, header, content that scrolls when it is long, and a [footer] that does not. A [header] takes the place of the usual one.
+ * A very long content is a [list], which draws only what is on the screen. */
 @Composable
 fun Sheet(
     title: String,
@@ -121,7 +127,9 @@ fun Sheet(
     onClose: (() -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
+    list: (LazyListScope.() -> Unit)? = null,
+    listState: LazyListState = rememberLazyListState(),
+    content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val overlays = overlays
     val close = onClose ?: overlays::close
@@ -155,7 +163,8 @@ fun Sheet(
                 if (!isStep) IconButton(Res.drawable.icon_close_linear, str(Res.string.close), close, style = IconButtonStyle.Soft, size = Size.s44)
             }
         }
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = Space.s6), content = content)
+        if (list != null) LazyColumn(Modifier.weight(1f, fill = false).heightIn(min = 440.dp), listState, PaddingValues(top = Space.s6), content = list)
+        else Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = Space.s6), content = content)
         if (footer != null) Box(Modifier.fillMaxWidth().padding(top = Space.s14)) { footer() }
     }
 }

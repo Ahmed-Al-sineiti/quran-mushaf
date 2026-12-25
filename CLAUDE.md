@@ -5,7 +5,7 @@ A free Quran app: eight riwayat with a full mushaf, tafsir, recitation, comparis
 Ahmed is the designer and owner. He does not write code. Talk to him in Egyptian Arabic, in plain words, and say what he will see on the phone. App text is simple Modern Standard Arabic. Documents in this repository, every `.md` file and every notice, are in English only.
 
 ## State
-- Every screen and sheet of the design is built and connected, light and dark. The 604 pages of Hafs are real. Other content is not there yet: sound and downloads only move with time, and the examples are in `data/Samples.kt`. Section 8 of the map lists what is an example and which ticket replaces it.
+- Every screen and sheet of the design is built and connected, light and dark. The 604 pages of Hafs and the six tafsirs are real. Other content is not there yet: sound and the downloads of reciters and riwayat only move with time, and the examples are in `data/Samples.kt`. Section 8 of the map lists what is an example and which ticket replaces it.
 - `docs/architecture.md` is the map: every screen, how they connect, where the code goes, the heavy points and the open questions. Read it before starting a ticket.
 - The trial written before the plan is on the `experiment` branch. Treat it as a reference. Do not copy from it without a review.
 
@@ -32,7 +32,7 @@ Ahmed is the designer and owner. He does not write code. Talk to him in Egyptian
 - `androidApp/`: the Android shell: icon, entry point and what only Android has
 - `shared/`: the app. In `src/commonMain/kotlin/app/quran/mushaf/`, `design/` holds what comes from Figma and `features/` has one folder per part. The other folders and the rules between them are in section 5 of the map
 - `shared/src/commonMain/composeResources/`: the Hafs text, fonts, drawings and interface texts
-- `tools/`: `build_mushaf.py` builds the text files (how to run it is at its top) and `measure.sh` measures the app on a connected phone
+- `tools/`: `build_mushaf.py` builds the text files (how to run it is at its top) `build_tafsirs.mjs` builds the books of tafsir, and `measure.sh` measures the app on a connected phone
 - `docs/`: read `decisions.md` before changing an approach. `roadmap.md` has the tickets, `data-sources.md` the sources
 
 ## Commands

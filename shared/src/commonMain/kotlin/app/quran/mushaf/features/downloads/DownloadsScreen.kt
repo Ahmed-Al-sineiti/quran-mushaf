@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -38,6 +39,7 @@ import app.quran.mushaf.design.Space
 import app.quran.mushaf.design.Tabs
 import app.quran.mushaf.design.arabic
 import app.quran.mushaf.design.colors
+import app.quran.mushaf.design.megabytes
 import app.quran.mushaf.design.overlays
 import app.quran.mushaf.design.str
 import app.quran.mushaf.design.type
@@ -72,7 +74,7 @@ import app.quran.mushaf.resources.tafsirs_available
 import app.quran.mushaf.resources.undo
 
 /** One thing that can be kept on the phone. */
-private class Item(val id: String, val name: String, val note: String, val megabytes: Int, val group: String, val fixed: Boolean = false)
+private class Item(val id: String, val name: String, val note: String, val megabytes: String, val group: String, val fixed: Boolean = false)
 
 /** A18 */
 @Composable
@@ -81,10 +83,11 @@ fun DownloadsScreen(user: UserData, downloads: Downloads, onBack: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val others = str(Res.string.tafsirs_available)
     val items = when (tab) {
-        0 -> Reciters.map { Item(it.id, it.name, it.riwayah.fullName, it.megabytes, reader(it.riwayah).title()) }
+        0 -> Reciters.map { Item(it.id, it.name, it.riwayah.fullName, it.megabytes.arabic(), reader(it.riwayah).title()) }
         // The one being read stays, and Hafs is a part of the app.
-        1 -> Riwayah.entries.map { Item(it.name, it.fullName, "", it.megabytes(), reader(it).title(), it == user.riwayah || it == Riwayah.Hafs) }
-        else -> Tafsirs.map { Item(it.id, it.name, it.author, it.megabytes, others, it.id == user.tafsir) }
+        1 -> Riwayah.entries.map { Item(it.name, it.fullName, "", it.megabytes().arabic(), reader(it).title(), it == user.riwayah || it == Riwayah.Hafs) }
+        // The same here: al-Muyassar is a part of the app.
+        else -> Tafsirs.map { Item(it.id, it.name, it.author, megabytes(it.bytes), others, it.inApp || it.id == user.tafsir) }
     }
     Screen({ AppHeader(str(Res.string.downloads), onBack = onBack) }, gap = Space.s14) {
         Tabs(listOf(str(Res.string.reciters), str(Res.string.riwayat), str(Res.string.tafsirs)), tab, { tab = it })
@@ -113,11 +116,11 @@ private fun Group(title: String, items: List<Item>, downloads: Downloads, onDele
 }
 
 @Composable
-private fun ItemRow(item: Item, downloads: Downloads, onDelete: (Item) -> Unit) = Row(Modifier.fillMaxWidth().heightIn(min = 68.dp), Arrangement.spacedBy(Space.s12), Alignment.CenterVertically) {
+private fun ItemRow(item: Item, downloads: Downloads, onDelete: (Item) -> Unit) = Row(Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(vertical = Space.s8), Arrangement.spacedBy(Space.s12), Alignment.CenterVertically) {
     val progress = downloads.progress(item.id)
     Column(Modifier.weight(1f)) {
         Label(item.name, type.titleM)
-        val size = if (progress != null) str(Res.string.downloading_now, (progress * 100).toInt().arabic()) else str(Res.string.megabytes, item.megabytes.arabic())
+        val size = if (progress != null) str(Res.string.downloading_now, (progress * 100).toInt().arabic()) else str(Res.string.megabytes, item.megabytes)
         Label(if (item.note.isEmpty()) size else item.note + " · " + size, type.bodyS, colors.textSecondary)
     }
     when {
@@ -133,7 +136,7 @@ private fun ItemRow(item: Item, downloads: Downloads, onDelete: (Item) -> Unit) 
 /** B22 */
 @Composable
 private fun DeleteSheet(item: Item, tab: Int, onDelete: () -> Unit) {
-    val size = item.megabytes.arabic()
+    val size = item.megabytes
     when (tab) {
         0 -> ConfirmSheet(str(Res.string.delete_recitation, item.name), str(Res.string.delete_recitation_note, size), str(Res.string.delete_it), str(Res.string.undo), onDelete)
         1 -> ConfirmSheet(str(Res.string.delete_riwayah, item.name), str(Res.string.delete_riwayah_note, size), str(Res.string.delete_it), str(Res.string.undo), onDelete)

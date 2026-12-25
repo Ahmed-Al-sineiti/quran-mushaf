@@ -164,6 +164,7 @@
     <string name="reciters_of">قرّاء رواية %1$s</string>
     <string name="reciter_sample">استمع إلى مقطع من تلاوة %1$s</string>
     <string name="download_stop">أوقف التنزيل</string>
+    <string name="download_failed">توقّف التنزيل. تأكّد من الإنترنت ثم نزّله مرة أخرى، وسيكمل من حيث توقّف.</string>
     <string name="download_name">نزّل %1$s</string>
     <string name="downloading_whole">المصحف كاملًا، نزل %1$s٪</string>
     <string name="downloading_surah">سورة واحدة، نزل %1$s٪</string>
@@ -174,7 +175,7 @@
     <string name="download_offline">تسمعها بعدها دون إنترنت.</string>
     <string name="only_surah">سورة %1$s فقط</string>
     <string name="whole_mushaf">المصحف كاملًا</string>
-    <string name="megabytes">%1$s م.ب</string>
+    <string name="megabytes">%1$s\u00A0م.ب</string>
     <string name="no_internet">لا يوجد إنترنت</string>
     <string name="not_saved">تلاوة %1$s غير محفوظة على هاتفك. استمع الآن إلى قارئ محفوظ:</string>
     <string name="offline_note">القراءة والبحث والحفظ تعمل دون إنترنت.</string>
@@ -182,7 +183,7 @@
     <string name="compare_ayah">قارن الآية برواية أخرى</string>
     <string name="surah_start">أول السورة</string>
     <string name="surah_end">آخر السورة</string>
-    <string name="tafsir_later">نص التفسير يظهر هنا عندما تُضاف ملفات التفاسير.</string>
+    <string name="tafsir_range">تفسير الآيات من %1$s إلى %2$s</string>
     <string name="qiraat_later">قراءات هذه الآية تظهر هنا عندما يُضاف جدول القراءات.</string>
     <string name="word_ways">كلمة «%1$s» تُقرأ بوجهين.</string>
     <string name="sound_later">الصوت يأتي مع ملفات القراءات</string>

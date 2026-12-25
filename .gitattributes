@@ -6,3 +6,4 @@
 *.png binary
 *.jpg binary
 *.keystore binary
+shared/src/commonMain/composeResources/files/tafsir/** -text

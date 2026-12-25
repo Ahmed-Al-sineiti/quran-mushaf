@@ -62,23 +62,19 @@ The names, with the state of their timings and their links, are in [reciters.txt
 - **Not counted yet:** the full mp3quran list. Its interface is free without a key (600 requests a minute)
 
 ## 4. Tafsirs
-github.com/spa5k/tafsir_api: more than 50 Arabic books, ayah by ayah. The original source is qul.tarteel.ai. Compressed size in MB:
+github.com/spa5k/tafsir_api at commit 311a038bf532fa84566ca1bb2cdbeb210da3d5ed. The original source is qul.tarteel.ai. All 684 files were checked against the repository: 6,236 ayat in each book and none empty.
 
-| Book | Size | Note |
-|---|---|---|
-| al-Mukhtasar | 0.5 | Easy, modern |
-| al-Muyassar | 0.6 | Easy, modern |
-| al-Jalalayn | 0.7 | Short |
-| al-Saadi | 1.6 | Easy. The correct copy is `ar-tafseer-al-saddi` |
-| Aysar al-Tafasir, al-Jazairi | 2.2 | Easy, modern |
-| al-Baghawi | 4.0 | |
-| al-Wasit, Tantawi | 4.6 | Modern |
-| al-Tabari | 9.1 | Detailed |
-| Ibn Kathir | 9.6 | Detailed |
-| al-Qurtubi | 11.5 | Detailed |
+| Book | Folder | Size in MB | Passages | Notes |
+|---|---|---|---|---|
+| al-Muyassar, in the app | `ar-tafsir-muyassar` | 0.7 | 5,040 | |
+| al-Mukhtasar | `ar-tafsir-al-mukhtasar` | 0.6 | 6,211 | |
+| al-Saadi | `ar-tafsir-as-saadi` | 1.7 | 1,739 | |
+| al-Baghawi | `ar-tafsir-al-baghawi` | 3.2 | 2,152 | 7,978 |
+| Ibn Kathir | `ar-tafsir-ibn-kathir` | 5.2 | 1,911 | 31,203 |
+| al-Tabari | `ar-tafsir-al-tabari` | 8.0 | 3,636 | 20,622 |
 
-- An error in the source: the book named al-Siraj fi Gharib al-Quran holds a letter-for-letter copy of al-Saadi, so it is not used
-- The repository has no general licence. The rights of the modern books (al-Muyassar, al-Mukhtasar, al-Saadi, al-Jazairi, al-Wasit) are to be checked with their publishers
+- `ar-tafseer-al-saddi` is not used: 59 ayat in it are empty
+- In al-Muyassar the mark `[التفسير]` ends the part about the surah. In al-Maidah it is missing from ayah 1 and stands in ayah 60 by mistake
 
 ## 5. Voice recitation
 | Project | Size | Licence | Notes |
@@ -95,7 +91,7 @@ github.com/spa5k/tafsir_api: more than 50 Arabic books, ayah by ayah. The origin
 
 ## 6. Suggested first package
 - **Inside the app:** Hafs and al-Muyassar
-- **Downloaded on request:** 7 riwayat, and 7 tafsirs (al-Mukhtasar, al-Saadi, al-Jalalayn, al-Baghawi, Ibn Kathir, al-Tabari, al-Qurtubi)
+- **Downloaded on request:** 7 riwayat, and 5 tafsirs (al-Mukhtasar, al-Saadi, al-Baghawi, Ibn Kathir, al-Tabari)
 - **Reciters:** 14 for Hafs, 7 for Warsh, 3 for Qalun, 2 for Shubah, and one or more for each of al-Duri, al-Susi, al-Bazzi and Qunbul once completeness and permission are confirmed
 - **Voice recitation:** a separate trial on a weak phone, Hafs only, as an optional download
 - **Postponed:** a full mushaf for the other twelve riwayat

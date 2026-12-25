@@ -34,6 +34,7 @@ Weak phones come first: the app must be clearly smooth on 4 GB of RAM, not barel
 | The inside of every screen, 25 December 2026 | The same | 2.2 MB | 0.52 s | 47 MB |
 | The trial of quran-engine with the updated design and the comparison page, 25 December 2026 | The same | 8.4 MB | 0.57 s | 60 MB |
 | All 604 pages of Hafs (301), 25 December 2026 | The same | 48.2 MB | 0.60 s | 70 MB |
+| Tafsirs (105, 106, 401 to 403), 25 December 2026 | The same | 48.9 MB | 0.74 s, middle of 3 | 88 MB with al-Tabari open |
 
 The size and the memory grew with the drawn Hafs pages of the trial, the Amiri font and the font of the surah names. Late frames on the comparison page, two runs: 0% while scrolling, 2.3% to 4.7% while the card opens and closes. A step to another difference costs one late frame of 25 to 31 ms. The phone has 6 GB, so this does not stand for one of 4 GB.
 
@@ -64,6 +65,19 @@ Turning the pages of Hafs, two runs in light mode: 3.3% late frames at a reader'
 | al-Susi, al-Bazzi, Qunbul | The light font |
 
 - The other twelve appear in the word comparison only, with a written description of the pronunciation
+
+## Tafsirs
+- Six books and no others (Ahmed, 25 December 2026). Al-Muyassar is inside the app, opens first and cannot be deleted. Al-Mukhtasar, al-Saadi, al-Baghawi, Ibn Kathir and al-Tabari are downloaded, 18.7 MB together
+- They are spread freely and nobody may profit from them. The app names the author of each. Ahmed closed the question of their rights with this
+- The words are never changed. `tools/build_tafsirs.mjs` compares every ayah with the source, and only the display separates and numbers: what al-Muyassar says of a surah stands before the tafsir of its first ayah, a text shared by several ayat has their range over it, and a note opens under its paragraph when its number is touched
+- Notes are written between `[[` and `]]` in al-Baghawi, Ibn Kathir and al-Tabari. The source has no numbers for them, so they are counted from the start of each passage
+- Al-Saadi's file breaks lines in the middle of sentences, as in print. They are joined in the display
+- The files are in the release `tafsirs-1` of this repository. The app knows the SHA-256 of each, so they are never replaced or deleted. A new edition is a new release
+- A download goes on from where it stopped, and a book counts as being on the phone only after its file is checked. The files are left out of the phone's backup
+- Android 7.0 does not know the authority of GitHub's download server, so its root certificate, ISRG Root X1, comes with the app (2 KB). This is not tested on Android 7.0 yet
+- The first look of the range, the part about the surah and the note is made from the existing styles, because Figma does not draw them
+
+Scrolling through al-Tabari: 2.8% late frames, one run.
 
 ## Audio
 - **Online:** direct streaming in high quality, up to 128 kbps, with no download

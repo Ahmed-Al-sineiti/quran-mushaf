@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import app.quran.mushaf.data.Appearance
 import app.quran.mushaf.data.reading
+import app.quran.mushaf.data.rememberFiles
 import app.quran.mushaf.data.rememberStore
 import app.quran.mushaf.design.LocalOverlays
 import app.quran.mushaf.design.NavBar
@@ -24,6 +25,7 @@ import app.quran.mushaf.design.OverlayHost
 import app.quran.mushaf.design.Theme
 import app.quran.mushaf.design.colors
 import app.quran.mushaf.design.floating
+import app.quran.mushaf.design.str
 import app.quran.mushaf.features.downloads.DownloadsScreen
 import app.quran.mushaf.features.more.AboutScreen
 import app.quran.mushaf.features.more.AccountScreen
@@ -37,15 +39,20 @@ import app.quran.mushaf.features.search.LocalPages
 import app.quran.mushaf.features.search.SearchLayer
 import app.quran.mushaf.features.start.FirstRiwayahScreen
 import app.quran.mushaf.features.start.WelcomeScreen
+import app.quran.mushaf.resources.Res
+import app.quran.mushaf.resources.download_failed
 
 /** The only place that knows every feature. A feature never calls another one. */
 @Composable
 fun App() {
     val store = rememberStore()
+    val files = rememberFiles()
     val phone = rememberPhone()
     val scope = rememberCoroutineScope()
-    val app = remember { AppState(store, scope, phone) }
+    val app = remember { AppState(store, files, scope, phone) }
     LaunchedEffect(app) { app.load() }
+    val stopped = str(Res.string.download_failed)
+    LaunchedEffect(app.downloads.failures) { if (app.downloads.failures > 0) app.overlays.say(stopped) }
 
     val dark = when (app.user.appearance) {
         Appearance.Auto -> isSystemInDarkTheme()

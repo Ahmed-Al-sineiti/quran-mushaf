@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.quran.mushaf.data.Ayah
@@ -35,6 +34,6 @@ fun Surah.about(between: String = " · "): String = (if (medinan) str(Res.string
 @Composable
 fun Modifier.floating(): Modifier = windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets(Space.s16, 0.dp, Space.s16, Space.s20)).only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)).widthIn(max = MaxWidth)
 
-/** The text of a tafsir. Its font, Amiri, comes with ticket 402. */
+/** The text of a tafsir. */
 @Composable
-fun tafsirStyle(size: TafsirSize): TextStyle = TextStyle(fontFamily = FontFamily.Serif, fontSize = size.text.sp, lineHeight = size.line.sp)
+fun tafsirStyle(size: TafsirSize): TextStyle = type.mushafL.copy(fontSize = size.text.sp, lineHeight = size.line.sp)

@@ -6,17 +6,6 @@ import app.quran.mushaf.design.short
  * Example content from the design. Every item here is replaced by real data in a later ticket,
  * and nothing outside this file is an example. It holds no words of the Quran.
  */
-class Tafsir(val id: String, val name: String, val author: String, val megabytes: Int)
-
-val Tafsirs = listOf(
-    Tafsir("saadi", "تفسير السعدي", "عبد الرحمن بن ناصر السعدي", 6),
-    Tafsir("muyassar", "التفسير الميسّر", "من مجمع الملك فهد", 4),
-    Tafsir("ibn-kathir", "تفسير ابن كثير", "إسماعيل بن عمر بن كثير", 18),
-    Tafsir("tabari", "تفسير الطبري", "محمد بن جرير الطبري", 38),
-    Tafsir("baghawi", "تفسير البغوي", "الحسين بن مسعود البغوي", 14),
-    Tafsir("mukhtasar", "المختصر في التفسير", "جماعة من علماء التفسير", 5),
-)
-
 class Reciter(val id: String, val name: String, val riwayah: Riwayah, val megabytes: Int)
 
 val Reciters = listOf(
@@ -28,7 +17,7 @@ val Reciters = listOf(
     Reciter("husary-qalun", "محمود خليل الحصري", Riwayah.Qalun, 880),
 )
 
-val BundledDownloads = setOf("husary", "minshawi", "Hafs", "Shubah", "saadi", "muyassar")
+val BundledDownloads = setOf("husary", "minshawi", "Hafs", "Shubah")
 
 fun Riwayah.megabytes(): Int = if (this == Riwayah.Hafs) 23 else if (this == Riwayah.Warsh || reader == "أبي عمرو") 25 else 24
 
