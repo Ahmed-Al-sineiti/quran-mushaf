@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size as GeometrySize
@@ -212,18 +213,19 @@ private fun LiveControls(state: SessionState, onToggle: () -> Unit) {
         SideButton(Res.drawable.icon_eye_linear, str(Res.string.show_word), state::showWord)
         Wave(live)
         IconButton(if (live) Res.drawable.icon_pause_bold else Res.drawable.icon_microphone_3_bold, if (live) str(Res.string.pause) else str(Res.string.start), onToggle, Modifier.border(8.dp, colors.surfaceMuted, PillShape), IconButtonStyle.Primary, Size.s76, iconSize = 32.dp)
-        Wave(live)
+        Wave(live, Modifier.scale(-1f, 1f))
         SideButton(Res.drawable.icon_eye_scan_linear, str(Res.string.show_ayah), state::showAyah)
     }
 }
 
+/** From the button outwards, on the right of it. The wave on the left is its mirror. */
 private val WaveHeights = listOf(6, 15, 7, 17, 15, 22)
 
 @Composable
-private fun Wave(live: Boolean) {
+private fun Wave(live: Boolean, modifier: Modifier = Modifier) {
     val color = if (live) colors.actionAccent else colors.surfaceTrack
     val beat = if (live) rememberInfiniteTransition().animateFloat(0.5f, 1f, infiniteRepeatable(tween(420), RepeatMode.Reverse)) else null
-    Canvas(Modifier.size(33.dp, 26.dp)) {
+    Canvas(modifier.size(33.dp, 26.dp)) {
         WaveHeights.forEachIndexed { i, height ->
             val scale = beat?.value?.let { if (i % 2 == 0) it else 1.5f - it } ?: 0.4f
             val tall = height.dp.toPx() * scale
