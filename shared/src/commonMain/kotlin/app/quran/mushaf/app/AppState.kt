@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.quran.mushaf.audio.Passage
 import app.quran.mushaf.audio.Recitation
 import app.quran.mushaf.data.Ayah
 import app.quran.mushaf.data.Downloads
@@ -29,7 +30,12 @@ class AppState(store: Store, scope: CoroutineScope, val phone: Phone) {
     var text by mutableStateOf<MushafText?>(null)
         private set
 
-    val recitation = Recitation(scope, user) { ayah -> text?.verse(ayah)?.wordCount ?: 1 }
+    val recitation = Recitation(
+        scope, user,
+        words = { text?.verse(it)?.wordCount ?: 1 },
+        pageOf = ::pageOf,
+        passageOf = { page -> text?.ayatOf(page)?.let { (first, last) -> Passage(first, last) } },
+    )
 
     suspend fun load() {
         val loaded = MushafText.load()

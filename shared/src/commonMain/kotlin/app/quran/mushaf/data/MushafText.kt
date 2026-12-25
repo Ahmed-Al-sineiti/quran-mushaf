@@ -50,6 +50,12 @@ class MushafText private constructor(private val pages: List<List<String>>) {
         return MushafPage(number, lines)
     }
 
+    /** The first and the last ayah of a page. */
+    fun ayatOf(page: Int): Pair<Ayah, Ayah> {
+        val words = page(page).lines.filterIsInstance<PageLine.Words>().flatMap { it.words }
+        return words.first().ayah to words.last().ayah
+    }
+
     /** An ayah may begin on the page before. */
     private fun wordsBefore(page: Int, ayah: Ayah): Int {
         if (page == 1) return 0

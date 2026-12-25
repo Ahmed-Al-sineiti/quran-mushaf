@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.quran.mushaf.audio.Start
 import app.quran.mushaf.data.Ayah
 import app.quran.mushaf.data.Riwayah
 import app.quran.mushaf.data.Verse
@@ -59,9 +60,9 @@ internal fun MushafTab(app: AppState) {
         showTools = reading.selected == null && recitation.ayah == null,
         onIndex = { app.nav.open(Route.Index()) },
         onSearch = { app.search.show() },
-        onListen = { app.overlays.open { ListenSheet(app.user.page, app.text) { app.listen(it) } } },
+        onListen = { app.overlays.open { ListenSheet(app.user.page, app.text) { ayah, start -> app.listen(ayah, start) } } },
         onMark = { mark(it, null) },
-        onAyah = { ayah -> if (recitation.ayah != null) recitation.play(ayah) else reading.selected = ayah },
+        onAyah = { ayah -> if (recitation.ayah != null) recitation.jump(ayah) else reading.selected = ayah },
         onWord = { word -> app.openAyah(word.ayah, qiraat = true, word) },
     )
     Box(Modifier.fillMaxSize(), Alignment.BottomCenter) {
@@ -97,14 +98,14 @@ internal fun AppState.openBookmarks() {
 }
 
 /** Starts at an ayah, or offers the reciters on the phone when there is no connection. */
-internal fun AppState.listen(ayah: Ayah) {
+internal fun AppState.listen(ayah: Ayah, start: Start = Start.Ayah) {
     overlays.closeAll()
     if (!phone.isOnline() && !downloads.isOnPhone(user.reciter)) {
-        overlays.open { OfflineSheet(user, downloads) { user.reciter = it; listen(ayah) } }
+        overlays.open { OfflineSheet(user, downloads) { user.reciter = it; listen(ayah, start) } }
         return
     }
     reading.selected = null
-    recitation.play(ayah)
+    recitation.play(ayah, start)
 }
 
 internal fun AppState.openRecitationSettings() = overlays.open {

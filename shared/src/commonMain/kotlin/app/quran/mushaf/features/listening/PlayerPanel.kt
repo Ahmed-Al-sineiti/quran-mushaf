@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -70,11 +70,11 @@ fun PlayerPanel(recitation: Recitation, user: UserData, modifier: Modifier, onSe
             IconButton(Res.drawable.icon_close_linear, str(Res.string.recitation_end), recitation::stop, style = IconButtonStyle.Soft)
         }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Label(clock(recitation.seconds), type.captionM, colors.textSecondary, Modifier.width(36.dp))
+            Label(clock(recitation.elapsed), type.captionM, colors.textSecondary, Modifier.widthIn(min = 36.dp))
             IconButton(Res.drawable.icon_skip_next_bold, str(Res.string.ayah_previous), recitation::previous, style = IconButtonStyle.Ghost, size = Size.s44, iconSize = 20.dp)
             WaveBar(recitation)
             IconButton(Res.drawable.icon_skip_previous_bold, str(Res.string.ayah_next), recitation::next, style = IconButtonStyle.Ghost, size = Size.s44, iconSize = 20.dp)
-            Label(clock(recitation.length), type.captionM, colors.textSecondary, Modifier.width(36.dp), TextAlign.End)
+            Label(clock(recitation.total), type.captionM, colors.textSecondary, Modifier.widthIn(min = 36.dp), TextAlign.End)
         }
     }
 }
@@ -85,7 +85,7 @@ private fun WaveBar(recitation: Recitation) {
     val on = colors.actionAccent
     val off = colors.surfaceTrack
     Canvas(Modifier.size(141.dp, 22.dp)) {
-        val done = recitation.seconds / recitation.length * Wave.size
+        val done = recitation.elapsed / recitation.total * Wave.size
         Wave.forEachIndexed { i, tall ->
             val height = tall.dp.toPx()
             val x = size.width - (i * 6 + 3).dp.toPx()
@@ -94,4 +94,9 @@ private fun WaveBar(recitation: Recitation) {
     }
 }
 
-private fun clock(seconds: Float): String = "${seconds.toInt() / 60}:${(seconds.toInt() % 60).toString().padStart(2, '0')}".arabic()
+/** A long surah takes hours. */
+private fun clock(seconds: Float): String {
+    val all = seconds.toInt()
+    fun two(number: Int) = number.toString().padStart(2, '0')
+    return (if (all < 3600) "${all / 60}:${two(all % 60)}" else "${all / 3600}:${two(all / 60 % 60)}:${two(all % 60)}").arabic()
+}
