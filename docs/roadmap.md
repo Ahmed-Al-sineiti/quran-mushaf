@@ -52,10 +52,10 @@ After the Android release: the iPhone version, then the 1405 and 1421 editions o
 | Ticket | Work |
 |---|---|
 | 201 | Project structure, and the [app map](architecture.md) |
-| 202 | Figma's colours, fonts and sizes, by name |
+| 202 | Figma's colours, fonts and sizes, by name. Amiri comes with the tafsir (402) |
 | 203 | Small components: buttons, fields, rows |
-| 204 | Blocks: header, navigation bar, bottom sheet |
-| 205 | Storage on the phone and navigation between screens |
+| 204 | Blocks: header, navigation bar, bottom sheet. The bar and the plain title are built with 202 |
+| 205 | Storage on the phone and navigation between screens. Moving between the tabs is built with 202 |
 | 206 | Automatic checks on every change |
 
 ### 3. Reading

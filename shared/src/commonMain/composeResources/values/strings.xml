@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">المصحف الكريم</string>
+    <string name="tab_mushaf">المصحف</string>
+    <string name="tab_hifz">الحفظ</string>
+    <string name="tab_qiraat">القراءات</string>
+    <string name="tab_more">المزيد</string>
+    <string name="hifz_title">الحفظ</string>
+    <string name="qiraat_title">القراءات العشر</string>
+    <string name="more_title">المزيد</string>
 </resources>

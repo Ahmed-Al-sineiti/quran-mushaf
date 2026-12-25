@@ -3,7 +3,7 @@
 A free Quran app with several riwayat, tafsir, recitation and memorization plans. No ads and no server. Reading works offline. Android first, iPhone later.
 
 > [!NOTE]
-> The app is at its beginning: one screen that shows its name. Screens are added one ticket at a time.
+> The app is at its beginning: four tabs that are still empty. Screens are added one ticket at a time.
 
 ## Build
 You need JDK 21 and the Android SDK (platform 37).
