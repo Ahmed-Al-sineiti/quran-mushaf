@@ -137,7 +137,7 @@ androidApp/        Android shell: icon, entry point, reminder, playback service
 shared/
   app/             start of the app, tabs and navigation; the only place that joins features
   design/          Figma's colours, fonts, sizes and shared components
-  data/            mushaf files, user data, downloads
+  data/            mushaf files, user data, plans, downloads. Imports no screen
   mushaf/          drawing of the mushaf page, and nothing else
   audio/           playing a recitation or a sample
   features/
@@ -206,3 +206,24 @@ The questions below are not decided. The ticket is where the answer becomes nece
 17. **Signing in when a backup already exists (804).** From More, with other data on the phone: which copy wins?
 
 Already known: the screen that announces a new version is not designed, and saving progress to an account without a server is undecided.
+
+## 8. What is an example
+Ahmed asked for the inside of every screen first, and the real content last (25 December 2026). Each example sits behind the function or class that the real one will use, so the screens do not change when it is replaced.
+
+| Part | Now | Replaced in |
+|---|---|---|
+| Mushaf page | Bars in the place of the words, from the real Hafs text, in `mushaf/PageView.kt` | 301 |
+| Coloured words and their readings | A few words of pages 1 and 3, `data/Samples.kt` | 102, 503 |
+| Text of another riwayah, and of a tafsir | Grey lines and a sentence that says it comes later | 102, 105 |
+| Recitation and samples | Time moves, nothing is heard, `audio/Recitation.kt` | 601 |
+| Downloads | A progress that moves by itself. Sizes are examples | 401 |
+| Listening to the user in a session | The permission is asked, nothing is recorded, and the words appear by a timer | 709 |
+| Statistics | The numbers of the design, and the screen says so | 801 |
+| Account | The example account of the design | 804 |
+| Support | The form is checked, nothing is sent, and the sheet says so | 803 |
+| Picture of a shared ayah, privacy policy, French and English | A short message says it comes later | 301, 903, 802 |
+| Reminder of a plan | The time is saved. No notification is sent | 707 |
+
+What is real already: surahs, juzs, the index and the search over the Hafs text, bookmarks, the place in the mushaf, the settings, and the whole calculation of the hifz plans. They are kept on the phone and tested.
+
+A5 is not built, because no flow uses it: the index opens the search layer (question 9).

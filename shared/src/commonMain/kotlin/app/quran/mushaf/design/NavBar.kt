@@ -68,6 +68,6 @@ private fun Item(item: NavItem, active: Boolean, onClick: () -> Unit, modifier: 
             Modifier.size(22.dp),
             colorFilter = ColorFilter.tint(content),
         )
-        BasicText(stringResource(item.label), style = LocalTypography.current.captionS.copy(color = content), maxLines = 1)
+        LimitedText { BasicText(stringResource(item.label), style = LocalTypography.current.captionS.copy(color = content), maxLines = 1) }
     }
 }

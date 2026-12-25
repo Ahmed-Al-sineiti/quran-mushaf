@@ -23,6 +23,8 @@ One ticket is open at a time. The first digit of a ticket is its phase. Flow num
 
 After the Android release: the iPhone version, then the 1405 and 1421 editions of the Hafs mushaf.
 
+**Screens first (Ahmed, 25 December 2026).** The inside of every screen is built before its content, on the branch `203-flows`. It covers 202 to 205 and the look of phases 3 to 8. Those tickets stay open for what is real in them: the list is in section 8 of the [app map](architecture.md#8-what-is-an-example).
+
 ## Tickets
 ### 0. Foundation
 | Ticket | Work | State |

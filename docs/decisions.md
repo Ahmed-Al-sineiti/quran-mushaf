@@ -31,6 +31,7 @@ Weak phones come first: the app must be clearly smooth on 4 GB of RAM, not barel
 | Ticket | Device | App size | Cold start, median of 5 | Memory |
 |---|---|---|---|---|
 | 201 and the tabs, 25 December 2026 | HONOR NIC-LX2, Android 15, 6 GB | 1.4 MB | 0.47 s | 41 MB |
+| The inside of every screen, 25 December 2026 | The same | 2.3 MB | Not measured yet | Not measured yet |
 
 ## Hafs page
 - Hafs is the main riwayah. It is always inside the app and is shown as already available

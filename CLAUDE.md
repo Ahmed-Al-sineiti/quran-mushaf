@@ -5,7 +5,7 @@ A free Quran app: eight riwayat with a full mushaf, tafsir, recitation, comparis
 Ahmed is the designer and owner. He does not write code. Talk to him in Egyptian Arabic, in plain words, and say what he will see on the phone. App text is simple Modern Standard Arabic. Documents in this repository, every `.md` file and every notice, are in English only.
 
 ## State
-- The app opens on four tabs, light and dark: Mushaf, Hifz, Qiraat, More. Each shows only its title, and the app name holds the place of the mushaf page. Everything else is added ticket by ticket.
+- Every screen and sheet of the design is built and connected, light and dark. The content is not there yet: the mushaf page is drawn as bars, sound and downloads only move with time, and the examples are in `data/Samples.kt`. Section 8 of the map lists what is an example and which ticket replaces it.
 - `docs/architecture.md` is the map: every screen, how they connect, where the code goes, the heavy points and the open questions. Read it before starting a ticket.
 - The trial written before the plan is on the `experiment` branch. Treat it as a reference. Do not copy from it without a review.
 

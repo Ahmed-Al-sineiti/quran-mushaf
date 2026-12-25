@@ -37,6 +37,8 @@ object Radius {
     val r24 = 24.dp
     val r28 = 28.dp
     val r32 = 32.dp
+    val r36 = 36.dp
+    val r40 = 40.dp
     val full = 999.dp
 }
 
